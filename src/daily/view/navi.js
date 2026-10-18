@@ -2,12 +2,12 @@ import * as THREE from 'three';
 import { prepareModel, ModelActor } from '../../render3d/models.js';
 import { readCustom } from '../../render3d/glb.js';
 import { mechBytes } from '../assets.js';
-import { toon, toonGradient, addRim } from './stage.js';
+import { toon, toonGradient } from './stage.js';
 
 // The player's navi in GridWars Daily: their own .glb (loaded in the grid game, the open world or here,
 // kept in the browser and shared by all three) or the built-in MECH. The grid game's ModelActor poses it
 // from the battle state (recoil, slashes, hits, rigged arms); here it is scaled to the arena, stood in
-// profile and re-shaded with the arena's toon look, so a Tripo model sits in the scene like the boss does.
+// profile and re-shaded with the arena's flat toon look, so a Tripo model sits in the scene like the boss.
 
 export const NAVI_HEIGHT = 1.5;
 
@@ -56,7 +56,6 @@ function toonify(actor) {
       alphaTest: m.alphaTest,
       side: m.side,
     });
-    addRim(t);
     t.userData = { ...m.userData, baseEmissive: t.emissive.clone(), baseIntensity: t.emissiveIntensity, baseOpacity: t.opacity, baseTransparent: t.transparent };
     swap.set(m, t);
     return t;

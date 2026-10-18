@@ -2,12 +2,16 @@ import * as THREE from 'three';
 import { Arena } from './arena.js';
 import { BossBody } from './body.js';
 import { Vfx, PX } from './vfx.js';
-import { cellX, cellZ, RIM, toon, glow } from './stage.js';
+import { cellX, cellZ, toon, glow } from './stage.js';
 import { Field } from '../../engine/field.js';
 
 // What the Daily's 3D scene shows of a battle: the arena following the field, the navi and the boss where
 // the battle has them (mid-leap, mid-dash, hidden, flinching, deleted), the objects bosses and chips put
 // down, and every spell and battle event as effects. It only reads the battle; nothing here feeds back.
+//
+// The fight is about patterns and reactions, so the cues come first: telegraphed panels blink (vfx.js), and
+// while the boss winds up a move it can be countered for, a gold "!" pops up by its head and its outline
+// turns gold (a chip or charged shot landing then is a Counter).
 
 const FACING = Math.PI / 2 - 0.42; // profile, turned a little toward the camera
 
@@ -15,8 +19,6 @@ export class BattleView {
   constructor(stage, recipe) {
     this.stage = stage;
     this.recipe = recipe;
-    RIM.color.value.set(recipe.arena.accent);
-    stage.bloom.strength = 0.85;
     this.arena = new Arena(stage, recipe.arena);
     this.vfx = new Vfx(stage);
     this.boss = new BossBody(recipe);
@@ -29,6 +31,10 @@ export class BattleView {
     this.b = null;
     this.t = 0;
     this.restField = new Field(recipe.field); // the floor before a fight: the day's layout
+    this.alert = alertSprite();
+    this.alert.visible = false;
+    stage.scene.add(this.alert);
+    this.alertT = 0; // seconds the counter window has been open
   }
 
   setNavi(actor) {
@@ -60,8 +66,8 @@ export class BattleView {
         const isPlayer = ev.id === this.b?.player.id;
         this.stage.shake = Math.max(this.stage.shake, isPlayer ? (big ? 5 : 3) : big ? 2.5 : 1);
       } else if (ev.type === 'counter') {
-        this.vfx.flash(cellX(ev.col), 0.9, cellZ(ev.row), '#ffffff', 1.2, 0.25);
-        this.vfx.ring(cellX(ev.col), 0.9, cellZ(ev.row), '#ffe14a', 1.6, 0.4, false);
+        this.vfx.star(cellX(ev.col), 0.9, cellZ(ev.row), '#ffe14a', 0.7, 0.2);
+        this.vfx.ring(cellX(ev.col), 0.9, cellZ(ev.row), '#ffe14a', 0.9, 0.22, false);
         this.stage.shake = Math.max(this.stage.shake, 4);
         this.stage.punch = 0.6;
       }
@@ -74,6 +80,7 @@ export class BattleView {
     const b = this.b;
     this.arena.update(b?.field ?? this.restField, t);
     if (!b) {
+      this.alert.visible = false;
       this.boss.pose('idle', 0, t, dt);
       if (this.navi) this.navi.pose({ anim: 'idle', animT: 0, facing: 1, data: {} }, t * 60, {});
       this.vfx.tick(dt);
@@ -102,6 +109,7 @@ export class BattleView {
     const e = this.bossEntity;
     const body = this.boss;
     const r = body.root;
+    this.placeAlert(e, dt);
     if (!e) {
       r.visible = false;
       return;
@@ -119,9 +127,24 @@ export class BattleView {
       return;
     }
     r.scale.setScalar(1);
-    body.pose(e.anim, e.animT, t, dt, { flash: this.flash.has(e.id) || (e.stunTimer > 0 && Math.floor(t * 8) % 2 === 0) });
+    body.pose(e.anim, e.animT, t, dt, { flash: this.flash.has(e.id) || (e.stunTimer > 0 && Math.floor(t * 8) % 2 === 0), counter: e.counterWindow > 0 });
     if (e.auraPower > 0 && Math.random() < 0.4) this.vfx.particles.emit(r.position.x + (Math.random() - 0.5), 0.2, r.position.z + (Math.random() - 0.5) * 0.6, { n: 1, speed: 0.4, up: 2, color: '#c86aff', size: 0.25, life: 0.7, gravity: -1 });
     if (e.guardTimer > 0) body.shield.visible = true;
+  }
+
+  // The counter cue: a gold "!" by the boss's head, on the player's side (clear of the HUD at the top), while
+  // it can be countered. It pops in, then holds still.
+  placeAlert(e, dt) {
+    const a = this.alert;
+    const open = !!e && e.alive && !e.removed && !e.hidden && e.counterWindow > 0;
+    this.alertT = open ? this.alertT + dt : 0;
+    a.visible = open;
+    if (!open) return;
+    const r = this.boss.root.position;
+    a.position.set(r.x - 0.75, r.y + this.boss.height + 0.1, r.z);
+    const k = Math.min(1, this.alertT / 0.12);
+    const s = k < 1 ? 0.4 + 0.9 * k : 1 + 0.25 * Math.max(0, 1 - (this.alertT - 0.12) / 0.1);
+    a.scale.set(0.5 * s, 0.75 * s, 1);
   }
 
   // Objects: the boss's lamps, coral, braziers and buds; chips' rocks and bombs.
@@ -153,6 +176,40 @@ export class BattleView {
     const r = this.boss.root;
     return new THREE.Vector3(r.position.x, this.boss.height * 0.55, r.position.z);
   }
+}
+
+// A gold exclamation mark with a thick ink outline, always drawn on top.
+function alertSprite() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 192;
+  const g = c.getContext('2d');
+  const mark = () => {
+    g.beginPath();
+    g.moveTo(40, 14);
+    g.lineTo(88, 14);
+    g.lineTo(76, 122);
+    g.lineTo(52, 122);
+    g.closePath();
+    g.moveTo(84, 158);
+    g.arc(64, 158, 20, 0, Math.PI * 2);
+  };
+  g.lineJoin = 'round';
+  g.lineWidth = 18;
+  g.strokeStyle = '#140a20';
+  mark();
+  g.stroke();
+  g.fillStyle = '#ffd23a';
+  mark();
+  g.fill();
+  // A lighter stripe down the bar, like the HUD's gold.
+  g.fillStyle = '#fff2a8';
+  g.fillRect(50, 24, 8, 70);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false }));
+  sprite.renderOrder = 10;
+  return sprite;
 }
 
 function objectMesh(e, recipe) {

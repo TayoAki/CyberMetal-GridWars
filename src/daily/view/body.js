@@ -4,7 +4,7 @@ import { toon, glow } from './stage.js';
 
 // Daily bosses' bodies, built in code from the recipe (src/daily/recipe.js `body`): a build (slender,
 // beast, diver, brute, knight, golem, duelist, phantom), a head, a weapon and the boss's colours. Toon
-// shaded like everything else, with glowing eyes, cores and trims for the bloom.
+// shaded and outlined like everything else, with eyes, cores and trims in flat colour.
 //
 // A body is a jointed rig facing +z: hips > spine > chest > neck/head and shoulders > upper arm > forearm >
 // hand, hips > thigh > shin > foot. pose() eases the joints toward the pose for the battle's animation name
@@ -21,6 +21,12 @@ const BUILDS = {
   duelist: { leg: 0.76, torso: 0.5, w: 0.38, d: 0.26, head: 0.225, armU: 0.36, armF: 0.36, limb: 0.065, hover: 0 },
   phantom: { leg: 0, torso: 0.62, w: 0.5, d: 0.36, head: 0.25, armU: 0.38, armF: 0.4, limb: 0.07, hover: 0.62 },
 };
+
+const WHITE = new THREE.Color('#ffffff');
+const GOLD = new THREE.Color('#ffd23a');
+// Outline colours (linear, as the outline shader takes them): ink, and gold while it can be countered.
+const INK = [0.04, 0.03, 0.08];
+const GOLD_INK = new THREE.Color('#ffc21a').toArray();
 
 const POSE_OF = {
   idle: 'idle', move: 'move', warp: 'warp', land: 'land', catch: 'land',
@@ -204,6 +210,9 @@ export class BossBody {
     };
     this.glowColor = new THREE.Color(col.glow);
     this.extra = []; // more materials that flash with the body
+    // One outline for the whole body, so it can turn gold at once.
+    this.outline = { color: INK, thickness: 0.0045 };
+    for (const m of [this.mats.main, this.mats.trim, this.mats.dark]) m.userData.outlineParameters = this.outline;
     const S = body.size ?? 1;
     this.root = new THREE.Group();
     this.rig = new THREE.Group(); // scaled body
@@ -233,13 +242,18 @@ export class BossBody {
     this.buildBack();
     this.rig.traverse((o) => {
       if (o.isMesh) {
-        o.castShadow = !o.material.userData.outlineParameters;
+        o.castShadow = o.material.userData.outlineParameters?.visible !== false && !o.material.transparent;
         o.receiveShadow = false;
       }
     });
     this.height = (B.leg + B.hover + B.torso * 1.05 + B.head * 2.2) * S * 1.12;
     this.cur = target('idle', 0, 0, B);
-    this.shield = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.05, 6, 1, true).rotateX(Math.PI / 2), glow(col.glow, { transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }));
+    // Guard: a hexagonal shield in front of it, a solid rim around a see-through face.
+    this.shield = new THREE.Group();
+    this.shield.add(
+      new THREE.Mesh(new THREE.CircleGeometry(0.6, 6), glow(col.glow, { transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false })),
+      new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.045, 6, 6), toon({ color: col.glow })),
+    );
     this.shield.position.set(0, B.leg + B.torso * 0.6, 0.45);
     this.shield.visible = false;
     this.rig.add(this.shield);
@@ -248,6 +262,7 @@ export class BossBody {
   // The main colour, seen from both sides (cloth).
   cloth() {
     const m = toon({ color: this.mats.main.color, side: THREE.DoubleSide });
+    m.userData.outlineParameters = this.outline;
     this.extra.push(m);
     return m;
   }
@@ -499,6 +514,7 @@ export class BossBody {
     }
     if (this.kind === 'duelist' || this.kind === 'knight') {
       const capeMat = toon({ color: this.mats.trim.color, side: THREE.DoubleSide });
+      capeMat.userData.outlineParameters = this.outline;
       this.extra.push(capeMat);
       this.cape = this.mesh(new THREE.PlaneGeometry(B.w * 0.9, B.torso * 1.5, 1, 4), capeMat, this.chest, 0, -B.torso * 0.35, -B.d / 2 - 0.02);
     }
@@ -549,9 +565,12 @@ export class BossBody {
     this.rig.scale.y = this.rig.scale.x * c.scale;
     this.shield.visible = key === 'guard';
     if (this.orb) this.orb.position.y = -0.2 + 0.03 * Math.sin(t * 4);
-    // Glowing parts brighten as it powers up.
-    const g = 1 + c.glow * 1.6;
-    this.mats.glow.color.copy(this.glowColor).multiplyScalar(g);
+    // Lit parts turn a lighter tint as it powers up (never a glare). While it can be countered (info.counter)
+    // they go gold and its outline goes thick and gold: hit it now.
+    if (info.counter) this.mats.glow.color.copy(GOLD);
+    else this.mats.glow.color.copy(this.glowColor).lerp(WHITE, c.glow * 0.3);
+    this.outline.color = info.counter ? GOLD_INK : INK;
+    this.outline.thickness = info.counter ? 0.011 : 0.0045;
     const flash = info.flash ? 0.55 : 0;
     for (const m of [this.mats.main, this.mats.trim, this.mats.dark, ...this.extra]) m.emissive.setScalar(flash);
   }

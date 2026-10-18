@@ -1,45 +1,65 @@
 import * as THREE from 'three';
-import { cellX, cellZ, PANEL_W, PANEL_D } from './stage.js';
+import { cellX, cellZ, PANEL_W, PANEL_D, toon } from './stage.js';
 
-// GridWars Daily's effects: every spell the battle holds gets a visual from its shape (a shot along a row,
-// a wave along the floor, a lob, a telegraphed drop, a zone, a warning), coloured by element, and the
-// bosses' signature attacks get their own looks (saw blades, torpedo fish, fire towers, beams, petals).
-// Battle events ('fx', hits, counters) spawn bursts: particles, rings, flashes, slashes and bolts. All
-// additive and unlit, so the bloom makes them glow; none carry outlines.
+// GridWars Daily's effects, drawn to be read at a glance like the original's sprites: solid shapes in flat,
+// saturated element colours, outlined where they move, and nothing that glares over the fighters.
+//
+// - Telegraphs come first: a panel about to be hit blinks yellow, faster as the hit nears, and red at the
+//   last moment, framed in ink so it stands out on red panels as well as blue; drops show a target on their
+//   panel; claw marks score the panels they will strike.
+// - Every spell gets a look from its shape (a shot along a row, a wave along the floor, a lob, a drop, a
+//   zone), and the bosses' signature attacks their own (saw blades, torpedo fish, fire towers, beams).
+// - Hits and blasts are short, crisp bursts: an impact star, a ring and a few solid chips.
 
 export const PX = PANEL_W / 40; // one pixel of the 2D game's 40-px panels, in world units
 
-const EL = {
-  null: '#bfe8ff',
-  fire: '#ff7a2a',
-  aqua: '#4ad8ff',
-  elec: '#ffe14a',
-  wood: '#7aff5a',
-};
+// The original's element colours (src/render/battleView.js), and the bosses' signature ones.
+const EL = { null: '#e8eeff', fire: '#ff8a4a', aqua: '#6ac8ff', elec: '#ffe85a', wood: '#7ae07a' };
 const TYPE_COLOR = {
-  voidwave: '#b86aff', voidbeam: '#c86aff', nullshot: '#c86aff', voidwarn: '#ff3a8a', voidland: '#b86aff',
-  sabrewave: '#ff4a6a', sawblade: '#e8eef8', piston: '#ffb04a', petals: '#ff8ac8', petalwarn: '#ff8ac8', roots: '#9aff6a',
-  arcbolt: '#ffe95a', zapwarn: '#ffe95a', tidebubble: '#7ae8ff', torpedofish: '#5ad8ff', tidegeyser: '#bff4ff',
-  firetower2: '#ff6a2a', pyreflame: '#ff8a2a', flamejet: '#ff6a2a', rakewarn: '#ff4a4a', pounce: '#ffffff', briarthorn: '#9aff6a',
-  reflect: '#ff5ae0', buster: '#ffe14a',
+  voidwave: '#a05aff', voidbeam: '#a05aff', nullshot: '#a05aff', voidland: '#a05aff',
+  sabrewave: '#ff4a6a', sawblade: '#e8eef8', piston: '#ffb04a', petals: '#ff8ac8', roots: '#7ae07a',
+  arcbolt: '#ffe85a', tidebubble: '#6ac8ff', torpedofish: '#5ab0ff', tidegeyser: '#bff0ff',
+  firetower2: '#ff6a2a', pyreflame: '#ff8a4a', flamejet: '#ff6a2a', pounce: '#ffffff', briarthorn: '#7ae07a',
+  reflect: '#ff5ae0', buster: '#ffe85a',
 };
+const WARN = new THREE.Color('#ffe14a');
+const DANGER = new THREE.Color('#ff3a3a');
 const GROUND = new Set(['shockwave', 'voidwave', 'gloopwave', 'icewave', 'lavawave', 'mudwave', 'wave', 'eruption']);
 
-const additive = (color, opacity = 1) => {
-  const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+// Flat colour, no lighting, no outline: telegraph tiles and bursts.
+function flat(color, opacity = 1) {
+  const m = new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, depthWrite: opacity >= 1, side: THREE.DoubleSide });
   m.userData.outlineParameters = { visible: false };
   return m;
-};
+}
+// A solid thing in the fight: toon shaded and outlined like the navis.
+const solid = (color) => toon({ color });
 
-// ---------------------------------------------------------------- particles
+// A tile's look: white with an ink frame, tinted by its material's colour (the frame stays ink).
+let tileTex = null;
+function tileTexture() {
+  if (tileTex) return tileTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#140a20';
+  g.fillRect(0, 0, 64, 64);
+  g.fillStyle = '#ffffff';
+  g.fillRect(5, 5, 54, 54);
+  tileTex = new THREE.CanvasTexture(c);
+  tileTex.colorSpace = THREE.SRGBColorSpace;
+  return tileTex;
+}
+
+// ---------------------------------------------------------------- particles: solid chips
 
 const PARTICLE_VERT = `attribute float size; attribute float alpha; attribute vec3 tint; varying float vAlpha; varying vec3 vTint;
 void main() { vAlpha = alpha; vTint = tint; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * 300.0 / -mv.z; gl_Position = projectionMatrix * mv; }`;
 const PARTICLE_FRAG = `varying float vAlpha; varying vec3 vTint;
-void main() { vec2 p = gl_PointCoord - 0.5; float d = dot(p, p); if (d > 0.25) discard; float k = smoothstep(0.25, 0.0, d); gl_FragColor = vec4(vTint * (0.6 + 1.6 * k), vAlpha * k); }`;
+void main() { vec2 p = gl_PointCoord - 0.5; if (max(abs(p.x), abs(p.y)) > 0.5) discard; if (vAlpha < 0.5) discard; gl_FragColor = vec4(vTint, 1.0); }`;
 
 class Particles {
-  constructor(scene, max = 3000) {
+  constructor(scene, max = 1200) {
     this.max = max;
     this.n = 0;
     this.p = new Float32Array(max * 3);
@@ -58,7 +78,7 @@ class Particles {
     geo.setAttribute('size', this.sizeA);
     geo.setAttribute('alpha', this.alphaA);
     geo.setAttribute('tint', this.tintA);
-    const mat = new THREE.ShaderMaterial({ vertexShader: PARTICLE_VERT, fragmentShader: PARTICLE_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const mat = new THREE.ShaderMaterial({ vertexShader: PARTICLE_VERT, fragmentShader: PARTICLE_FRAG });
     mat.userData.outlineParameters = { visible: false };
     this.points = new THREE.Points(geo, mat);
     this.points.frustumCulled = false;
@@ -66,17 +86,17 @@ class Particles {
     this.c = new THREE.Color();
   }
 
-  emit(x, y, z, { n = 12, speed = 2, up = 1, color = '#ffffff', size = 0.18, life = 0.5, gravity = 4, spread = 1, dir = null } = {}) {
+  // Square chips that fly out and vanish (no fading glow).
+  emit(x, y, z, { n = 6, speed = 2, up = 1, color = '#ffffff', size = 0.12, life = 0.35, gravity = 6, dir = null } = {}) {
     this.c.set(color);
     for (let i = 0; i < n; i++) {
       if (this.n >= this.max) return;
       const k = this.n++;
       const a = Math.random() * Math.PI * 2;
-      const e = (Math.random() - 0.3) * Math.PI * 0.5 * spread;
-      const s = speed * (0.4 + Math.random() * 0.8);
-      let vx = Math.cos(a) * Math.cos(e) * s;
-      let vz = Math.sin(a) * Math.cos(e) * s * 0.6;
-      let vy = (Math.sin(e) * s + up * (0.5 + Math.random()));
+      const s = speed * (0.5 + Math.random() * 0.7);
+      let vx = Math.cos(a) * s;
+      let vz = Math.sin(a) * s * 0.5;
+      let vy = up * (0.6 + Math.random());
       if (dir) {
         vx = dir[0] * s + (Math.random() - 0.5) * s * 0.4;
         vy = dir[1] * s + (Math.random() - 0.5) * s * 0.4;
@@ -84,9 +104,9 @@ class Particles {
       }
       this.p.set([x, y, z], k * 3);
       this.v.set([vx, vy, vz], k * 3);
-      this.life[k] = life * (0.6 + Math.random() * 0.7);
+      this.life[k] = life * (0.7 + Math.random() * 0.5);
       this.age[k] = 0;
-      this.size0[k] = size * (0.6 + Math.random() * 0.8);
+      this.size0[k] = size * (0.7 + Math.random() * 0.6);
       this.grav[k] = gravity;
       this.tintA.setXYZ(k, this.c.r, this.c.g, this.c.b);
     }
@@ -108,15 +128,13 @@ class Particles {
       }
       const j = w * 3;
       this.v[j + 1] -= this.grav[w] * dt;
-      this.v[j] *= 0.97;
-      this.v[j + 2] *= 0.97;
       this.p[j] += this.v[j] * dt;
-      this.p[j + 1] += this.v[j + 1] * dt;
+      this.p[j + 1] = Math.max(0.02, this.p[j + 1] + this.v[j + 1] * dt);
       this.p[j + 2] += this.v[j + 2] * dt;
       const k = this.age[w] / this.life[w];
       this.pos.setXYZ(w, this.p[j], this.p[j + 1], this.p[j + 2]);
-      this.sizeA.setX(w, this.size0[w] * (1 - k * 0.6));
-      this.alphaA.setX(w, 1 - k);
+      this.sizeA.setX(w, this.size0[w] * (1 - k * 0.5));
+      this.alphaA.setX(w, 1);
       w++;
     }
     this.n = w;
@@ -124,8 +142,6 @@ class Particles {
     for (const a of [this.pos, this.sizeA, this.alphaA, this.tintA]) a.needsUpdate = true;
   }
 }
-
-// ---------------------------------------------------------------- one-shot shapes
 
 class Burst {
   constructor(obj, life, update) {
@@ -136,16 +152,27 @@ class Burst {
   }
 }
 
-// ---------------------------------------------------------------- spells
+// ---------------------------------------------------------------- shapes
+
+function starShape(points = 8, inner = 0.42) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < points * 2; i++) {
+    const a = (i / (points * 2)) * Math.PI * 2;
+    const r = i % 2 ? inner : 1;
+    if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  return new THREE.ShapeGeometry(s);
+}
 
 const geo = {
   orb: new THREE.SphereGeometry(1, 16, 12),
-  ring: new THREE.RingGeometry(0.8, 1, 32),
-  disc: new THREE.CircleGeometry(1, 32),
+  ring: new THREE.RingGeometry(0.78, 1, 32),
   quad: new THREE.PlaneGeometry(1, 1),
   box: new THREE.BoxGeometry(1, 1, 1),
-  cyl: new THREE.CylinderGeometry(1, 1, 1, 16, 1, true),
-  cone: new THREE.ConeGeometry(1, 1, 16, 1, true),
+  cyl: new THREE.CylinderGeometry(1, 1, 1, 12),
+  cone: new THREE.ConeGeometry(1, 1, 10),
+  star: starShape(),
   saw: (() => {
     const s = new THREE.Shape();
     for (let i = 0; i < 24; i++) {
@@ -160,14 +187,56 @@ const geo = {
     return new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: false });
   })(),
   crescent: new THREE.RingGeometry(0.6, 1, 24, 1, -Math.PI / 2.2, Math.PI / 1.1),
-  petal: new THREE.PlaneGeometry(0.14, 0.09),
+  claw: (() => {
+    // Three slash marks across a panel.
+    const g = [];
+    for (let i = -1; i <= 1; i++) {
+      const b = new THREE.PlaneGeometry(0.1, PANEL_D * 0.8);
+      b.rotateZ(0.5);
+      b.translate(i * 0.32, 0, 0);
+      g.push(b);
+    }
+    return mergeFlat(g);
+  })(),
+  reticle: (() => {
+    const parts = [new THREE.RingGeometry(0.42, 0.5, 32)];
+    for (const [w, h, x, y] of [[0.06, 0.32, 0, 0.62], [0.06, 0.32, 0, -0.62], [0.32, 0.06, 0.62, 0], [0.32, 0.06, -0.62, 0]]) parts.push(new THREE.PlaneGeometry(w, h).translate(x, y, 0));
+    return mergeFlat(parts);
+  })(),
 };
+
+// Merge flat geometries (positions only) into one.
+function mergeFlat(list) {
+  const pos = [];
+  const idx = [];
+  let base = 0;
+  for (const g of list) {
+    const ng = g.index ? g : g.toNonIndexed();
+    const p = ng.attributes.position;
+    for (let i = 0; i < p.count; i++) pos.push(p.getX(i), p.getY(i), p.getZ(i));
+    if (ng.index) for (let i = 0; i < ng.index.count; i++) idx.push(base + ng.index.getX(i));
+    else for (let i = 0; i < p.count; i++) idx.push(base + i);
+    base += p.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setIndex(idx);
+  return out;
+}
 
 function colorOf(s) {
   return TYPE_COLOR[s.type] ?? EL[s.element] ?? EL.null;
 }
 
-// A visual for one spell. update(s, t, dt) each frame; end() when the spell is gone (it fades out).
+// A telegraph's blink: on/off, faster as the hit nears (from every 10 frames to every 3 or 4, never a
+// strobe), red in the last quarter and solid at the very end.
+function blink(k, t) {
+  const rate = 3 + 6 * k; // blinks per second
+  return { on: Math.floor(t * rate * 2) % 2 === 0 || k > 0.92, color: k > 0.75 ? DANGER : WARN };
+}
+
+// ---------------------------------------------------------------- spells
+
 class SpellView {
   constructor(vfx, s) {
     this.vfx = vfx;
@@ -175,109 +244,111 @@ class SpellView {
     vfx.scene.add(this.group);
     this.color = colorOf(s);
     this.kind = kindOf(s);
-    this.parts = [];
-    this.fade = 0;
+    this.mats = [];
     this.build(s);
   }
 
-  add(geometry, color, opacity = 1) {
-    const m = new THREE.Mesh(geometry, additive(color, opacity));
-    this.group.add(m);
-    this.parts.push(m);
+  mesh(geometry, material, parent = this.group) {
+    const m = new THREE.Mesh(geometry, material);
+    parent.add(m);
+    this.mats.push(material);
     return m;
+  }
+
+  // A flat, ink-framed square over a panel (telegraphs and zones).
+  tile(c, r, color, opacity) {
+    const m = flat(color, opacity);
+    m.map = tileTexture();
+    const t = this.mesh(geo.quad, m, this.vfx.scene);
+    t.rotation.x = -Math.PI / 2;
+    t.scale.set(PANEL_W * 0.86, PANEL_D * 0.82, 1);
+    t.position.set(cellX(c), 0.03, cellZ(r));
+    (this.tiles ??= []).push(t);
+    return t;
   }
 
   build(s) {
     const c = this.color;
     switch (this.kind) {
       case 'saw':
-        this.core = new THREE.Mesh(geo.saw, new THREE.MeshToonMaterial({ color: '#dfe6f2', emissive: '#40485a' }));
+        this.core = this.mesh(geo.saw, solid('#dfe6f2'));
         this.core.scale.setScalar(0.32);
-        this.group.add(this.core);
-        this.halo = this.add(geo.ring, '#ffffff', 0.5);
-        this.halo.scale.setScalar(0.42);
         break;
       case 'fish': {
         this.core = new THREE.Group();
-        const body = new THREE.Mesh(geo.orb, new THREE.MeshToonMaterial({ color: '#3a9ad8', emissive: '#103a5a' }));
+        this.group.add(this.core);
+        const body = this.mesh(geo.orb, solid('#3a8ad8'), this.core);
         body.scale.set(0.42, 0.16, 0.14);
-        const fin = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.22, 4), new THREE.MeshToonMaterial({ color: '#ffd25a' }));
+        const fin = this.mesh(new THREE.ConeGeometry(0.12, 0.22, 4), solid('#ffd25a'), this.core);
         fin.rotation.z = Math.PI / 2;
         fin.position.x = -0.44;
-        const eye = new THREE.Mesh(geo.orb, additive('#ffffff'));
+        const eye = this.mesh(geo.orb, flat('#ffffff'), this.core);
         eye.scale.setScalar(0.035);
         eye.position.set(0.28, 0.04, 0.1);
-        this.core.add(body, fin, eye);
-        this.group.add(this.core);
+        this.mark = this.tile(s.col, s.row, '#ffe14a', 0.88);
         break;
       }
       case 'pillar':
-        this.core = this.add(geo.cyl, c, 0.8);
-        this.inner = this.add(geo.cyl, '#ffe9a8', 0.9);
+        this.core = this.mesh(geo.cone, solid('#ff6a2a'));
+        this.inner = this.mesh(geo.cone, solid('#ffd25a'));
+        this.mark = this.tile(s.col, s.row, '#ffe14a', 0.88);
         break;
       case 'beam':
-        this.core = this.add(geo.box, c, 0.32);
-        this.inner = this.add(geo.box, '#ffd8ff', 0.55);
+        this.core = this.mesh(geo.box, solid(c));
+        this.inner = this.mesh(geo.box, flat('#f0e0ff'));
         break;
       case 'crescent':
-        this.core = this.add(geo.crescent, c, 0.95);
+        this.core = this.mesh(geo.crescent, solid(c));
         this.core.scale.set(0.5, 0.7, 1);
         break;
       case 'ground':
-        this.core = this.add(geo.cone, c, 0.85);
-        this.core.scale.set(0.32, 0.55, 0.32);
+        this.core = this.mesh(geo.cone, solid(c));
+        this.core.scale.set(0.3, 0.6, 0.3);
         break;
       case 'lob':
-        this.core = this.add(geo.orb, c, 1);
+        this.core = this.mesh(geo.orb, solid(c));
         this.core.scale.setScalar(0.16);
-        this.mark = this.add(geo.ring, c, 0.8);
-        this.mark.rotation.x = -Math.PI / 2;
-        break;
-      case 'drop':
-        this.mark = this.add(geo.ring, c, 0.9);
-        this.mark.rotation.x = -Math.PI / 2;
-        this.dot = this.add(geo.disc, c, 0.25);
-        this.dot.rotation.x = -Math.PI / 2;
-        this.core = this.add(s.type === 'piston' ? geo.box : geo.orb, s.type === 'piston' ? '#ffb04a' : c, 1);
-        this.core.visible = false;
-        break;
-      case 'zone':
-      case 'warn': {
-        this.tiles = [];
-        for (const [cc, rr] of s.data.cells ?? [[s.col, s.row]]) {
-          const tile = this.add(geo.quad, c, this.kind === 'warn' ? 0.35 : 0.5);
-          tile.rotation.x = -Math.PI / 2;
-          tile.scale.set(PANEL_W * 0.92, PANEL_D * 0.92, 1);
-          tile.position.set(cellX(cc), 0.03, cellZ(rr));
-          this.tiles.push(tile);
+        if (s.data.target) {
+          this.mark = this.mesh(geo.reticle, flat('#ffe14a'), this.vfx.scene);
+          this.mark.rotation.x = -Math.PI / 2;
+          this.mark.position.set(cellX(s.data.target.col), 0.04, cellZ(s.data.target.row));
         }
         break;
-      }
+      case 'drop':
+        this.tile(s.col, s.row, '#ffe14a', 0.88);
+        this.mark = this.mesh(geo.reticle, flat('#ffffff'), this.vfx.scene);
+        this.mark.rotation.x = -Math.PI / 2;
+        this.mark.position.set(cellX(s.col), 0.05, cellZ(s.row));
+        this.core = this.mesh(s.type === 'piston' ? geo.box : geo.orb, solid(s.type === 'piston' ? '#ffb04a' : c));
+        this.core.visible = false;
+        break;
+      case 'warn':
+        for (const [cc, rr] of s.data.cells ?? [[s.col, s.row]]) this.tile(cc, rr, '#ffe14a', 0.88);
+        break;
+      case 'zone':
+        for (const [cc, rr] of s.data.cells ?? [[s.col, s.row]]) this.tile(cc, rr, c, 0.8);
+        break;
       case 'claw':
-        this.core = this.add(geo.quad, '#ff4a4a', 0.0);
+        this.core = this.mesh(geo.claw, flat('#ff3a3a', 0.85), this.vfx.scene);
         this.core.rotation.x = -Math.PI / 2;
-        this.core.scale.set(PANEL_W * 0.9, PANEL_D * 0.9, 1);
+        this.core.position.set(cellX(s.col), 0.05, cellZ(s.row));
         break;
       case 'dash':
-        this.core = this.add(geo.box, '#ffffff', 0.6);
+        this.core = this.mesh(geo.box, flat('#ffffff', 0.55));
         this.core.scale.set(1.2, 0.5, 0.25);
         break;
       default: {
-        // A shot: a bright core in a coloured glow, trailing.
+        // A shot: a solid ball in its colour, a little long along its path.
         const big = /cannon|charge|plasma|bubble|tide|meteor|ball|bomb/.test(s.type);
-        const r = big ? 0.17 : 0.11;
-        this.core = this.add(geo.orb, '#ffffff', 1);
-        this.core.scale.setScalar(r * 0.6);
-        this.halo = this.add(geo.orb, c, 0.55);
-        this.halo.scale.setScalar(r);
-        this.tail = this.add(geo.quad, c, 0.4);
-        this.tail.scale.set(0.55, r * 1.2, 1);
+        const r = big ? 0.15 : 0.1;
+        this.core = this.mesh(geo.orb, solid(c));
+        this.core.scale.set(r * 1.3, r, r);
         break;
       }
     }
   }
 
-  update(s, t, dt) {
+  update(s, t) {
     const x = cellX(s.x ?? s.col);
     const z = cellZ(s.y ?? s.row);
     const y = (s.z ?? 0) * PX;
@@ -285,25 +356,29 @@ class SpellView {
     switch (this.kind) {
       case 'saw':
         this.group.position.set(x, 0.75, z);
-        this.core.rotation.z = t * 22 * (s.dir ?? 1);
-        this.halo.rotation.z = -t * 4;
-        if (Math.random() < 0.5) this.vfx.particles.emit(x, 0.45, z, { n: 1, speed: 2.5, color: '#ffd25a', size: 0.08, life: 0.25, gravity: 8 });
+        this.core.rotation.z = t * 18 * (s.dir ?? 1);
         break;
-      case 'fish':
-        this.group.position.set(x, s.data.phase === 'surface' ? 0.15 + Math.sin(t * 30) * 0.04 : 0.32, z);
+      case 'fish': {
+        const surfacing = s.data.phase === 'surface';
+        this.group.position.set(x, surfacing ? 0.12 + Math.sin(t * 30) * 0.03 : 0.32, z);
         this.core.scale.x = s.dir < 0 ? -1 : 1;
-        if (s.data.phase === 'dash' && Math.random() < 0.8) this.vfx.particles.emit(x - (s.dir ?? -1) * 0.4, 0.3, z, { n: 1, speed: 0.6, color: '#bff4ff', size: 0.12, life: 0.4, gravity: -1 });
+        const b = blink(k, t);
+        this.mark.visible = surfacing && b.on;
+        this.mark.material.color.copy(b.color);
         break;
+      }
       case 'pillar': {
-        const rise = s.data.phase === 'rise' ? k : 1;
-        const h = 2.2 * rise;
+        const rising = s.data.phase === 'rise';
+        const h = rising ? 0.25 + 0.5 * k : 1.9 + Math.sin(t * 20) * 0.08;
         this.group.position.set(cellX(s.col), 0, cellZ(s.y ?? s.row));
         this.core.scale.set(0.42, h, 0.42);
         this.core.position.y = h / 2;
-        this.inner.scale.set(0.2, h * 1.02, 0.2);
-        this.inner.position.y = h / 2;
-        this.core.rotation.y = t * 6;
-        if (Math.random() < 0.9) this.vfx.particles.emit(this.group.position.x, 0.3, this.group.position.z, { n: 2, speed: 0.8, up: 3, color: rise < 1 ? '#ffb03a' : '#ff6a2a', size: 0.22, life: 0.5, gravity: -2 });
+        this.inner.scale.set(0.22, h * 0.7, 0.22);
+        this.inner.position.y = h * 0.35;
+        const b = blink(k, t);
+        this.mark.visible = rising && b.on;
+        this.mark.material.color.copy(b.color);
+        this.mark.position.set(cellX(s.col), 0.03, cellZ(s.y ?? s.row));
         break;
       }
       case 'beam': {
@@ -311,75 +386,68 @@ class SpellView {
         const dir = s.data.dir ?? -1;
         const end = dir < 0 ? -0.5 : 5.5;
         const len = Math.abs(cellX(end) - cellX(from));
-        const flick = 0.85 + 0.15 * Math.sin(t * 60);
         this.group.position.set((cellX(from) + cellX(end)) / 2, 0.75, cellZ(s.row));
-        this.core.scale.set(len, 0.46 * flick, 0.46 * flick);
-        this.inner.scale.set(len, 0.13, 0.13);
-        if (Math.random() < 0.9) this.vfx.particles.emit(cellX(end) + (Math.random() - 0.5) * len, 0.75, cellZ(s.row), { n: 2, speed: 2, color: this.color, size: 0.2, life: 0.35, gravity: 0 });
+        this.core.scale.set(len, 0.5, 0.42);
+        this.inner.scale.set(len, 0.16, 0.44);
         break;
       }
       case 'crescent':
         this.group.position.set(x, 0.75, z);
         this.core.rotation.y = s.dir < 0 ? Math.PI : 0;
-        this.core.rotation.z = Math.sin(t * 20) * 0.1;
         break;
       case 'ground':
-        this.group.position.set(cellX(s.col), 0.25, z);
-        this.core.position.x = 0;
-        this.core.scale.y = 0.55 + Math.sin(t * 40) * 0.08;
-        if (Math.random() < 0.7) this.vfx.particles.emit(cellX(s.col), 0.1, z, { n: 1, speed: 1.2, up: 1.5, color: this.color, size: 0.18, life: 0.4 });
+        this.group.position.set(cellX(s.col), 0.3, z);
+        this.core.scale.y = 0.6 + Math.sin(t * 30) * 0.06;
         break;
       case 'lob':
         this.core.position.set(x, 0.3 + y, z);
-        if (s.data.target) this.mark.position.set(cellX(s.data.target.col), 0.04, cellZ(s.data.target.row));
-        this.mark.scale.setScalar(0.35 + 0.1 * Math.sin(t * 12));
-        if (Math.random() < 0.6) this.vfx.particles.emit(x, 0.3 + y, z, { n: 1, speed: 0.2, color: this.color, size: 0.1, life: 0.3, gravity: 0 });
+        if (this.mark) this.mark.rotation.z = t * 2;
         break;
       case 'drop': {
-        const px = cellX(s.col);
-        const pz = cellZ(s.row);
-        this.mark.position.set(px, 0.04, pz);
-        this.dot.position.set(px, 0.035, pz);
-        const r = 0.65 - 0.4 * k;
-        this.mark.scale.setScalar(Math.max(0.2, r));
-        this.mark.rotation.z = t * 3;
-        this.dot.scale.setScalar(0.25 + 0.4 * k);
-        this.dot.material.opacity = 0.15 + 0.35 * k;
+        const b = blink(k, t);
+        for (const tile of this.tiles) {
+          tile.visible = b.on && !s.data.landed;
+          tile.material.color.copy(b.color);
+        }
+        this.mark.visible = !s.data.landed;
+        this.mark.scale.setScalar(Math.max(0.55, 1.15 - 0.6 * k));
+        this.mark.rotation.z = t * 2;
         if (s.type === 'piston' || s.type === 'nullshot' || s.type === 'meteor' || s.type === 'kitemeteor') {
-          // The thing falling: visible over the last stretch of the telegraph.
+          // The thing falling: in sight over the last stretch of the telegraph.
           const fall = Math.max(0, (k - 0.55) / 0.45);
           this.core.visible = !s.data.landed && fall > 0;
-          this.core.position.set(px, 0.3 + (1 - fall) * 4, pz);
+          this.core.position.set(cellX(s.col), 0.3 + (1 - fall) * 4, cellZ(s.row));
           this.core.scale.setScalar(s.type === 'piston' ? 0.32 : 0.2);
         }
         if (s.data.landed && !this.landed) {
           this.landed = true;
-          this.vfx.impact(s, px, pz, this.color);
+          this.vfx.impact(s, cellX(s.col), cellZ(s.row), this.color);
         }
         break;
       }
-      case 'zone':
       case 'warn': {
-        const pulse = this.kind === 'warn' ? 0.25 + 0.3 * (0.5 + 0.5 * Math.sin(t * 18)) : 0.4 + 0.2 * Math.sin(t * 25);
-        for (const tile of this.tiles) tile.material.opacity = pulse;
-        if (this.kind === 'zone') {
-          for (const tile of this.tiles) {
-            if (Math.random() < 0.6) {
-              const type = s.type;
-              const opts = type === 'petals'
-                ? { n: 2, speed: 2.4, up: 1, color: Math.random() < 0.5 ? '#ff8ac8' : '#ffd0e8', size: 0.16, life: 0.6, gravity: 0 }
-                : type === 'voidbeam'
-                  ? { n: 1, speed: 1, color: '#c86aff', size: 0.2, life: 0.3, gravity: 0 }
-                  : { n: 2, speed: 0.8, up: 2.6, color: Math.random() < 0.5 ? this.color : '#ffd25a', size: 0.24, life: 0.5, gravity: -2 };
-              this.vfx.particles.emit(tile.position.x + (Math.random() - 0.5) * 0.8, 0.15, tile.position.z + (Math.random() - 0.5) * 0.5, opts);
-            }
+        const b = blink(k, t);
+        for (const tile of this.tiles) {
+          tile.visible = b.on;
+          tile.material.color.copy(b.color);
+        }
+        break;
+      }
+      case 'zone': {
+        const pulse = 0.72 + 0.12 * Math.sin(t * 20);
+        for (const tile of this.tiles) {
+          tile.material.opacity = pulse;
+          if (Math.random() < 0.18) {
+            const flame = s.type === 'petals' ? '#ff8ac8' : s.type === 'voidbeam' ? '#a05aff' : Math.random() < 0.5 ? this.color : '#ffd25a';
+            this.vfx.particles.emit(tile.position.x + (Math.random() - 0.5) * 0.8, 0.15, tile.position.z + (Math.random() - 0.5) * 0.5, { n: 1, speed: 0.6, up: 2.2, color: flame, size: 0.16, life: 0.4, gravity: -1 });
           }
         }
         break;
       }
       case 'claw': {
-        this.group.position.set(cellX(s.col), 0.03, cellZ(s.row));
-        this.core.material.opacity = s.data.struck ? 0 : 0.15 + 0.5 * k;
+        this.core.visible = !s.data.struck;
+        this.core.scale.set(0.4 + 0.6 * k, 1, 1);
+        this.core.material.color.copy(k > 0.75 ? DANGER : WARN);
         if (s.data.struck && !this.struck) {
           this.struck = true;
           this.vfx.slash(cellX(s.col), 0.6, cellZ(s.row), '#ff5a5a', -1);
@@ -388,24 +456,19 @@ class SpellView {
       }
       case 'dash':
         this.group.position.set(x, 0.7, z);
-        if (Math.random() < 0.9) this.vfx.particles.emit(x, 0.7, z, { n: 2, speed: 0.5, color: '#ffffff', size: 0.2, life: 0.25, gravity: 0 });
         break;
-      default: {
+      default:
         this.group.position.set(x, 0.72 + y, z);
-        this.tail.position.x = -(s.dir ?? 1) * 0.3;
-        this.tail.lookAt(this.vfx.camera.position);
-        this.tail.position.x = -(s.dir ?? 1) * 0.3;
-        this.halo.scale.setScalar(this.halo.scale.x * 0.9 + (0.13 + 0.03 * Math.sin(t * 40)) * 0.1);
-        if (Math.random() < 0.4) this.vfx.particles.emit(this.group.position.x, this.group.position.y, z, { n: 1, speed: 0.3, color: this.color, size: 0.12, life: 0.25, gravity: 0 });
         break;
-      }
     }
   }
 
   end() {
     this.group.removeFromParent();
-    for (const p of this.parts) p.material.dispose();
-    this.core?.material?.dispose?.();
+    for (const t of this.tiles ?? []) t.removeFromParent();
+    this.mark?.removeFromParent();
+    if (this.kind === 'claw') this.core?.removeFromParent();
+    for (const m of this.mats) m.dispose();
   }
 }
 
@@ -413,7 +476,7 @@ function kindOf(s) {
   const t = s.type;
   if (t === 'sawblade') return 'saw';
   if (t === 'torpedofish') return 'fish';
-  if (t === 'firetower2' || t === 'firetower' || t === 'tidegeyser_') return 'pillar';
+  if (t === 'firetower2' || t === 'firetower') return 'pillar';
   if (t === 'voidbeam' || t === 'eyebeam') return 'beam';
   if (t === 'sabrewave') return 'crescent';
   if (t === 'rakewarn') return 'claw';
@@ -429,40 +492,40 @@ function kindOf(s) {
 
 // ---------------------------------------------------------------- the effects layer
 
+// Battle events by name: chips (n), a ring, an impact star, a slash, a bolt; shake for the big ones.
 const FX = {
-  explosion: { color: '#ffb04a', n: 26, speed: 3.2, ring: '#ffd27a', flash: '#fff2c8', smoke: true },
-  explode: { color: '#ffb04a', n: 22, speed: 3, ring: '#ffd27a', flash: '#fff2c8' },
-  bigexplode: { color: '#ff8a3a', n: 40, speed: 4.5, ring: '#ffd27a', flash: '#ffffff', shake: 4 },
-  burst: { color: '#ffffff', n: 14, speed: 2.4, flash: '#ffffff' },
-  arcstrike: { color: '#ffe95a', n: 20, speed: 3.4, bolt: true, flash: '#fffbd0' },
-  zap: { color: '#ffe95a', n: 12, speed: 3, bolt: true },
-  lampzap: { color: '#ffe95a', n: 10, speed: 3, flash: '#fffbd0' },
-  voltburst: { color: '#ffe95a', n: 30, speed: 4, ring: '#fff6a0', flash: '#ffffff' },
-  flash: { screen: '#ffffff' },
-  tidesplash: { color: '#7ae8ff', n: 22, speed: 2.6, up: 3, ring: '#bff4ff' },
-  bubblepop: { color: '#bff4ff', n: 10, speed: 2, ring: '#bff4ff' },
-  pyreburst: { color: '#ff7a2a', n: 26, speed: 3, up: 2, flash: '#ffd25a' },
-  emberheal: { color: '#8aff7a', n: 14, speed: 1, up: 2.5, gravity: -1 },
-  recover: { color: '#8aff7a', n: 22, speed: 0.8, up: 3, gravity: -1.5 },
-  briarbloom: { color: '#ff8ac8', n: 12, speed: 1.6, up: 2 },
-  rootburst: { color: '#9aff6a', n: 22, speed: 2.4, up: 3, ring: '#c8ff9a' },
-  pistonhit: { color: '#ffd27a', n: 26, speed: 3.4, ring: '#ffffff', flash: '#ffffff', shake: 5 },
-  ironquake: { color: '#c8b48a', n: 16, speed: 2.6, ring: '#ffe0a8', shake: 3 },
-  ironsteam: { color: '#e8eef8', n: 14, speed: 1.2, up: 1.5, gravity: -0.5 },
-  nullburst: { color: '#c86aff', n: 16, speed: 2.6, ring: '#e0a8ff' },
-  voidquake: { color: '#b86aff', n: 40, speed: 4, ring: '#e0a8ff', flash: '#f0d8ff', shake: 6 },
-  zeroaura: { color: '#c86aff', n: 30, speed: 1.6, ring: '#c86aff' },
-  aurablock: { color: '#c86aff', n: 8, speed: 2, ring: '#e0a8ff' },
-  aurabreak: { color: '#ffffff', n: 40, speed: 4.5, ring: '#ffffff', flash: '#ffffff', shake: 4 },
-  guard: { color: '#7af4ff', n: 10, speed: 2, ring: '#7af4ff' },
-  warp: { color: '#7af4ff', n: 14, speed: 1.6, up: 0.5, ring: '#bff8ff', gravity: 0 },
-  rakeclaw: { color: '#ff5a5a', n: 8, speed: 2, slash: '#ff8a8a' },
-  sabreslash: { color: '#ff5a7a', n: 12, speed: 2.6, slash: '#ffb0c0' },
-  slash: { color: '#ffffff', n: 10, speed: 2.4, slash: '#bff4ff' },
-  howlwave: { color: '#ffffff', n: 0, ring: '#ffffff' },
-  stun: { color: '#ffe95a', n: 10, speed: 1, up: 1.5, gravity: 0 },
-  panelfall: { color: '#ff5a7a', n: 8, speed: 1.2, up: 1 },
-  default: { color: '#bfe8ff', n: 12, speed: 2.2 },
+  explosion: { color: '#ff8a2a', n: 8, ring: '#ffd25a', star: '#ffe14a' },
+  explode: { color: '#ff8a2a', n: 6, ring: '#ffd25a', star: '#ffe14a' },
+  bigexplode: { color: '#ff6a2a', n: 12, ring: '#ffd25a', star: '#ffe14a', shake: 3 },
+  burst: { color: '#ffffff', n: 5, star: '#ffffff' },
+  arcstrike: { color: '#ffe85a', n: 6, bolt: true, star: '#fff6a0' },
+  zap: { color: '#ffe85a', n: 4, bolt: true },
+  lampzap: { color: '#ffe85a', n: 4, star: '#fff6a0' },
+  voltburst: { color: '#ffe85a', n: 8, ring: '#ffe85a' },
+  tidesplash: { color: '#6ac8ff', n: 8, up: 3, ring: '#bff0ff' },
+  bubblepop: { color: '#bff0ff', n: 4, ring: '#bff0ff' },
+  pyreburst: { color: '#ff6a2a', n: 8, up: 2, star: '#ffd25a' },
+  emberheal: { color: '#7ae07a', n: 5, up: 2.5, gravity: -1 },
+  recover: { color: '#7ae07a', n: 8, up: 3, gravity: -1.5 },
+  briarbloom: { color: '#ff8ac8', n: 5, up: 2 },
+  rootburst: { color: '#7ae07a', n: 8, up: 3, ring: '#c8ff9a' },
+  pistonhit: { color: '#ffd27a', n: 8, ring: '#ffffff', star: '#ffe14a', shake: 3 },
+  ironquake: { color: '#c8b48a', n: 6, ring: '#ffe0a8', shake: 2 },
+  ironsteam: { color: '#e8eef8', n: 5, up: 1.5, gravity: -0.5 },
+  nullburst: { color: '#a05aff', n: 6, ring: '#d0a8ff' },
+  voidquake: { color: '#a05aff', n: 12, ring: '#d0a8ff', star: '#e8d8ff', shake: 4 },
+  zeroaura: { color: '#a05aff', n: 8, ring: '#a05aff' },
+  aurablock: { color: '#a05aff', n: 3, ring: '#d0a8ff' },
+  aurabreak: { color: '#ffffff', n: 12, ring: '#ffffff', star: '#e8d8ff', shake: 3 },
+  guard: { color: '#6ae8ff', n: 4, ring: '#6ae8ff' },
+  warp: { color: '#6ae8ff', n: 6, ring: '#bff8ff', gravity: 0 },
+  rakeclaw: { color: '#ff5a5a', n: 3, slash: '#ff8a8a' },
+  sabreslash: { color: '#ff5a7a', n: 4, slash: '#ffb0c0' },
+  slash: { color: '#ffffff', n: 4, slash: '#bff4ff' },
+  howlwave: { ring: '#ffffff' },
+  stun: { color: '#ffe85a', n: 4, up: 1.5, gravity: 0 },
+  panelfall: { color: '#ff5a7a', n: 3, up: 1 },
+  default: { color: '#e8eeff', n: 5, star: '#ffffff' },
 };
 
 export class Vfx {
@@ -473,7 +536,6 @@ export class Vfx {
     this.particles = new Particles(this.scene);
     this.views = new Map(); // spell id -> SpellView
     this.bursts = [];
-    this.screen = null; // { color, k }
   }
 
   sync(b, t, dt) {
@@ -515,104 +577,87 @@ export class Vfx {
     this.particles.n = 0;
   }
 
-  // ---- shapes
+  // ---- shapes: crisp, solid, short
 
-  ring(x, y, z, color, size = 1, life = 0.35, flat = true) {
-    const m = new THREE.Mesh(geo.ring, additive(color, 0.9));
-    m.position.set(x, y, z);
-    if (flat) m.rotation.x = -Math.PI / 2;
-    else m.lookAt(this.camera.position);
-    this.scene.add(m);
-    this.bursts.push(new Burst(m, life, (k, o) => {
-      o.scale.setScalar(0.2 + size * k);
-      o.material.opacity = 0.9 * (1 - k);
-    }));
+  add(obj, life, update) {
+    this.scene.add(obj);
+    this.bursts.push(new Burst(obj, life, update));
+    return obj;
   }
 
-  flash(x, y, z, color, size = 0.6, life = 0.18) {
-    const m = new THREE.Mesh(geo.orb, additive(color, 1));
+  ring(x, y, z, color, size = 1, life = 0.25, flat3d = true) {
+    const m = new THREE.Mesh(geo.ring, flat(color));
     m.position.set(x, y, z);
-    this.scene.add(m);
-    this.bursts.push(new Burst(m, life, (k, o) => {
-      o.scale.setScalar(size * (0.4 + k));
-      o.material.opacity = 1 - k;
-    }));
+    if (flat3d) m.rotation.x = -Math.PI / 2;
+    else m.lookAt(this.camera.position);
+    this.add(m, life, (k, o) => o.scale.setScalar(0.25 + size * k));
+  }
+
+  // An impact star facing the camera: pops big, then shrinks away.
+  star(x, y, z, color, size = 0.45, life = 0.16) {
+    const m = new THREE.Mesh(geo.star, flat(color));
+    m.position.set(x, y, z);
+    m.lookAt(this.camera.position);
+    m.rotation.z = Math.random() * Math.PI;
+    this.add(m, life, (k, o) => o.scale.setScalar(size * (k < 0.3 ? 0.6 + k * 1.3 : 1 - (k - 0.3) * 1.2)));
   }
 
   slash(x, y, z, color, dir = 1) {
-    const m = new THREE.Mesh(geo.crescent, additive(color, 1));
+    const m = new THREE.Mesh(geo.crescent, flat(color));
     m.position.set(x, y, z);
     m.rotation.set(0, dir < 0 ? Math.PI : 0, -0.6);
-    this.scene.add(m);
-    this.bursts.push(new Burst(m, 0.22, (k, o) => {
-      o.scale.set(0.5 + 0.3 * k, 0.8, 1);
-      o.rotation.z = -0.6 + 1.6 * k;
-      o.material.opacity = 1 - k;
-    }));
+    this.add(m, 0.16, (k, o) => {
+      o.scale.set(0.55 + 0.25 * k, 0.8 * (1 - k * 0.6), 1);
+      o.rotation.z = -0.6 + 1.5 * k;
+    });
   }
 
   bolt(x, z, color) {
-    // A jagged column of light from the sky.
+    // A jagged column of lightning from the sky to the panel.
     const pts = [];
-    let px = x;
-    let pz = z;
-    for (let i = 0; i <= 8; i++) {
-      pts.push(new THREE.Vector3(px, 5 - i * 0.62, pz));
-      px = x + (Math.random() - 0.5) * 0.5;
-      pz = z + (Math.random() - 0.5) * 0.3;
-    }
-    pts[pts.length - 1].set(x, 0.05, z);
-    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.1), 24, 0.05, 5);
-    const m = new THREE.Mesh(g, additive(color, 1));
-    this.scene.add(m);
-    this.bursts.push(new Burst(m, 0.2, (k, o) => {
-      o.material.opacity = 1 - k;
+    for (let i = 0; i <= 8; i++) pts.push(new THREE.Vector3(x + (i % 2 ? 0.18 : -0.18) * (i < 8 ? 1 : 0), 5 - i * 0.62, z));
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0), 24, 0.06, 5);
+    const m = new THREE.Mesh(g, flat(color));
+    this.add(m, 0.14, (k, o) => {
       if (k >= 1) o.geometry.dispose();
-    }));
+    });
   }
 
-  beamShot(c0, c1, row, color, width = 0.08) {
+  beamShot(c0, c1, row, color, width = 0.07) {
     const x0 = cellX(c0) + 0.4 * Math.sign(c1 - c0);
     const x1 = cellX(Math.max(-0.5, Math.min(5.5, c1)));
-    const m = new THREE.Mesh(geo.box, additive(color, 1));
+    const m = new THREE.Mesh(geo.box, flat(color));
     m.position.set((x0 + x1) / 2, 0.8, cellZ(row));
     m.scale.set(Math.abs(x1 - x0), width, width);
-    this.scene.add(m);
-    this.bursts.push(new Burst(m, 0.12, (k, o) => {
-      o.scale.y = o.scale.z = width * (1 - k);
-      o.material.opacity = 1 - k;
-    }));
+    this.add(m, 0.08, (k, o) => (o.scale.y = o.scale.z = width * (1 - k)));
   }
 
   impact(s, x, z, color) {
-    if (s.type === 'arcbolt') this.bolt(x, z, '#fff6a0');
-    if (s.type === 'roots') for (let i = 0; i < 5; i++) this.spike(x + (Math.random() - 0.5) * 0.9, z + (Math.random() - 0.5) * 0.6, '#9aff6a');
+    if (s.type === 'arcbolt') this.bolt(x, z, '#ffe85a');
+    if (s.type === 'roots') for (let i = 0; i < 5; i++) this.spike(x + (Math.random() - 0.5) * 0.9, z + (Math.random() - 0.5) * 0.6);
     if (s.type === 'tidegeyser') this.geyser(x, z);
-    this.flash(x, 0.3, z, color, 0.7);
-    this.ring(x, 0.05, z, color, 1.1);
+    this.star(x, 0.35, z, '#ffffff', 0.5);
+    this.ring(x, 0.05, z, color, 1.0);
   }
 
-  spike(x, z, color) {
-    const m = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.7, 5), new THREE.MeshToonMaterial({ color: '#3a7a2a', emissive: color, emissiveIntensity: 0.3 }));
+  spike(x, z) {
+    const m = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.7, 5), solid('#3a8a2a'));
     m.position.set(x, 0, z);
-    this.scene.add(m);
-    this.bursts.push(new Burst(m, 0.9, (k, o) => {
+    this.add(m, 0.9, (k, o) => {
       o.position.y = k < 0.2 ? (k / 0.2) * 0.35 : 0.35 - Math.max(0, k - 0.7) * 1.2;
       if (k >= 1) o.geometry.dispose();
-    }));
+    });
   }
 
   geyser(x, z) {
-    const m = new THREE.Mesh(geo.cyl, additive('#bff4ff', 0.8));
+    const m = new THREE.Mesh(geo.cyl, solid('#8ad8ff'));
     m.position.set(x, 0, z);
-    this.scene.add(m);
-    this.bursts.push(new Burst(m, 0.5, (k, o) => {
-      const h = 2.4 * Math.sin(k * Math.PI);
-      o.scale.set(0.3, Math.max(0.01, h), 0.3);
+    this.add(m, 0.45, (k, o) => {
+      const h = 2.2 * Math.sin(k * Math.PI);
+      o.scale.set(0.28, Math.max(0.01, h), 0.28);
       o.position.y = h / 2;
-      o.material.opacity = 0.8 * (1 - k * 0.5);
-    }));
-    this.particles.emit(x, 0.2, z, { n: 24, speed: 1.4, up: 6, color: '#bff4ff', size: 0.2, life: 0.7, gravity: 9 });
+    });
+    this.particles.emit(x, 0.2, z, { n: 8, speed: 1.2, up: 5, color: '#bff0ff', size: 0.14, life: 0.5, gravity: 9 });
   }
 
   // A battle event at panel (col, row).
@@ -620,31 +665,24 @@ export class Vfx {
     const name = ev.fx;
     if (name === 'buster' || name === 'chargeshot') {
       const charged = name === 'chargeshot';
-      this.beamShot(ev.col, ev.toCol, ev.row, charged ? '#ff8ae8' : '#ffe14a', charged ? 0.26 : 0.07);
-      this.flash(cellX(ev.col) + 0.45 * (ev.dir ?? 1), 0.8, cellZ(ev.row), charged ? '#ff8ae8' : '#fff2a0', charged ? 0.5 : 0.25, 0.1);
-      if (ev.hit) this.particles.emit(cellX(ev.toCol), 0.8, cellZ(ev.row), { n: charged ? 18 : 6, speed: 2.5, color: charged ? '#ff8ae8' : '#ffe14a', size: 0.12, life: 0.3 });
+      this.beamShot(ev.col, ev.toCol, ev.row, charged ? '#ff6ad8' : '#ffe85a', charged ? 0.2 : 0.06);
+      if (ev.hit) this.star(cellX(ev.toCol), 0.8, cellZ(ev.row), charged ? '#ff6ad8' : '#ffe85a', charged ? 0.45 : 0.25);
       return;
     }
-    if (ev.col === undefined || ev.row === undefined) {
-      if (name === 'flash') this.screen = { color: '#ffffff', k: 1 };
-      return;
-    }
+    if (ev.col === undefined || ev.row === undefined) return;
     const st = FX[name] ?? FX.default;
     const x = cellX(ev.col);
     const z = cellZ(ev.row);
-    const y = 0.5;
-    if (st.n) this.particles.emit(x, y, z, { n: st.n, speed: st.speed ?? 2, up: st.up ?? 1, color: st.color, size: 0.2, life: 0.5, gravity: st.gravity ?? 4 });
+    if (st.n) this.particles.emit(x, 0.5, z, { n: st.n, speed: 2.2, up: st.up ?? 1, color: st.color, size: 0.13, life: 0.35, gravity: st.gravity ?? 6 });
     if (st.ring) this.ring(x, 0.06, z, st.ring, 1.0);
-    if (st.flash) this.flash(x, y, z, st.flash, 0.6);
+    if (st.star) this.star(x, 0.55, z, st.star);
     if (st.slash) this.slash(x, 0.7, z, st.slash, ev.dir ?? -1);
-    if (st.bolt) this.bolt(x, z, '#fff6a0');
-    if (st.smoke) this.particles.emit(x, 0.3, z, { n: 8, speed: 0.6, up: 1.4, color: '#5a4a6a', size: 0.4, life: 0.8, gravity: -0.5 });
+    if (st.bolt) this.bolt(x, z, '#ffe85a');
     if (st.shake) this.stage.shake = Math.max(this.stage.shake, st.shake);
-    if (st.screen) this.screen = { color: st.screen, k: 1 };
   }
 
   hit(x, y, z, color = '#ffffff', big = false) {
-    this.particles.emit(x, y, z, { n: big ? 18 : 8, speed: big ? 3.4 : 2.2, color, size: 0.14, life: 0.3 });
-    this.flash(x, y, z, color, big ? 0.55 : 0.3, 0.12);
+    this.star(x, y, z, color, big ? 0.5 : 0.32);
+    this.particles.emit(x, y, z, { n: big ? 6 : 3, speed: 2.2, color, size: 0.1, life: 0.25 });
   }
 }

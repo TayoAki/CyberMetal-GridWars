@@ -741,10 +741,23 @@ bosses until this version proves itself.
   by fight time, Busting Level, HP left and first arrival, keeping one place per player per day. Storage is
   JSONL plus a file per run, on a volume. There are also rate limits, a name filter, and link-preview tags
   injected into `/daily` for the day's boss or a shared run.
-- **The view** (`src/daily/view/`): three.js with toon shading, a shared rim light, OutlineEffect ink lines and
-  bloom. The panels are textures drawn in code; the bosses are procedural rigs in eight builds with
-  pose-blended animations. The player's .glb is re-shaded toon, in profile, through the grid game's
-  ModelActor. Every spell gets an effect from its shape, with signature looks for the bosses' attacks.
+- **The view** (`src/daily/view/`): three.js with flat toon shading and OutlineEffect ink lines. The bosses
+  are procedural rigs in eight builds with pose-blended animations. The player's .glb is re-shaded toon, in
+  profile, through the grid game's ModelActor. Every spell gets an effect from its shape, with signature
+  looks for the bosses' attacks.
+- **Clean and readable** (the owner: "too shiny and bright... refer to the original, the user needs to see
+  what's going on in clear clean animation, not shiny and bright but sharp and full of color", and "this game
+  is supposed to be all about patterns and reactions"):
+  - No bloom, rim light or tone mapping. The toon ramp's darkest band is still well lit, so colours stay as
+    chosen.
+  - The panel tops are unlit textures drawn like the original's panels, in its palettes
+    (`src/render/battleView.js`). A shadow catcher on top keeps the fighters' shadows.
+  - Effects are solid shapes in the element colours (impact stars, rings, square chips), not additive glare.
+  - Telegraphs are near-opaque tiles that blink yellow, faster as the hit nears, then red. Drops add a
+    target, and claw marks score the panels they will strike.
+  - While `counterWindow > 0`, a gold "!" pops up by the boss's head and its outline and lit parts turn gold.
+  - HUD text has hard ink outlines instead of glows. The boss's move is named in a box at the top, and the
+    full-screen Flash is 40% white, not 75%.
 - **The page**: lobby (boss card, name, navi, folder, board, week and streak, countdown), HTML HUD and Custom
   Screen (the grid game's chip art), touch controls, results with SHARE, RESULT CARD, CHALLENGE LINK and
   REPLAY LINK.
@@ -778,6 +791,11 @@ bosses until this version proves itself.
    `backdrop-filter` is fixed to the card, not the screen. **Fix:** the bar is a direct child of the lobby.
 7. **Symptom:** bosses flashed white for seconds in headless runs. **Cause:** hit flashes counted rendered
    frames. **Fix:** they last 0.1 s of time.
+8. **Symptom:** yellow telegraph tiles looked olive on the boss's side. **Cause:** at 60% opacity, yellow
+   over a blue panel mixes to a muddy green. **Fix:** the tiles are 88% opaque and blink, so the panel
+   shows between blinks.
+9. **Symptom:** the move-name box covered the front row in the middle of the arena. **Fix:** it sits at the
+   top, under the clock.
 
 #### Oracles
 - `tests/daily.test.js` (15 tests):

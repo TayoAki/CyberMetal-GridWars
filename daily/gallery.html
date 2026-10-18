@@ -16,13 +16,12 @@
 <!-- Development only: every boss build side by side (?from=day&anim=name). Not served in production. -->
 <script type="module">
 import * as THREE from 'three';
-import { Stage, RIM } from '../src/daily/view/stage.js';
+import { Stage } from '../src/daily/view/stage.js';
 import { BossBody } from '../src/daily/view/body.js';
 import { dailyRecipe, BUILDS } from '../src/daily/recipe.js';
 const q = new URLSearchParams(location.search);
 const stage = new Stage(document.getElementById('c'), { quality: q.get('quality') ?? 'high' });
 stage.scene.background = new THREE.Color('#141a3a');
-RIM.color.value.set('#7af4ff');
 const want = Object.values(BUILDS).map((b) => b.build);
 const picks = [];
 for (let d = Number(q.get('from') ?? 1); picks.length < 8 && d < 400; d++) {

@@ -12,7 +12,7 @@ from the owner's own BN3 ROM. None of the ROM's bytes ship in this repo.
 
 ## New: GridWars Daily, a new boss every day
 
-![GridWars Daily: today's boss in the lobby, a fight, the results with the share buttons, and the phone lobby](docs/screenshot-daily.png)
+![GridWars Daily: today's boss in the lobby; in a fight, the gold ! of a counter window and panels blinking before a hit; the results with the share buttons; and the phone lobby](docs/screenshot-daily.png)
 
 **Play it at `/daily`.** There's one boss a day, the same for everyone. Delete it as fast as you can, post your time
 and race your friends' runs. The grid game above is still there as Classic, at `/grid`.
@@ -25,8 +25,15 @@ and race your friends' runs. The grid game above is still there as Classic, at `
   Higher tiers keep their bosses' speed and tells and hit softer than the Gauntlet's versions. Your navi's HP
   grows with the tier.
 - **Your navi**: the built-in mech, or your own **.glb** (a Tripo model works; LOAD .GLB or drop the file on
-  the page). Everything is cel-shaded with ink outlines and bloom, the bosses, the arena and your model alike,
-  so an uploaded character fits the scene. The navis face each other in profile, as in Battle Network.
+  the page). Everything is flat cel-shaded with ink outlines in the original's colours, the bosses, the arena
+  and your model alike, so an uploaded character fits the scene. The navis face each other in profile, as in
+  Battle Network.
+- **Built to be read.** The fights are about patterns and reactions, so nothing glows or glares over them.
+  - A panel about to be hit blinks yellow, faster as the hit nears, and red at the last moment. Drops show a
+    target on their panel.
+  - While the boss winds up a move you can counter, a gold **!** appears by its head and its outline turns
+    gold. Land a chip or a charged shot then for a Counter.
+  - The boss names each move in a box at the top of the screen, as the original names enemy chips.
 - **A leaderboard that can't be faked by typing in a time.** A won run is sent as what you pressed, frame by
   frame. The server replays it with the game's own engine and ranks what the replay shows: fight time, then
   Busting Level, then HP left. Each player holds one place a day (their best).

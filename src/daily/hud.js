@@ -123,13 +123,14 @@ export class Hud {
     setTimeout(() => d.remove(), 800);
   }
 
+  // A quick screen flash (the boss's Flash): enough to feel, never enough to hide the fight.
   flash(color = '#ffffff') {
     const f = this.el.flash;
     f.style.transition = 'none';
     f.style.background = color;
-    f.style.opacity = '0.75';
+    f.style.opacity = '0.4';
     requestAnimationFrame(() => {
-      f.style.transition = 'opacity 0.35s';
+      f.style.transition = 'opacity 0.25s';
       f.style.opacity = '0';
     });
   }
