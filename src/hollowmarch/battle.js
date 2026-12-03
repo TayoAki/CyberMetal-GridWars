@@ -1,3 +1,5 @@
+import { heroAction, movement, inReach, STYLES, effect } from './heroActions.js';
+import { source } from '../engine/combat.js';
 import { Battle } from '../engine/battle.js';
 import { Rng } from '../engine/rng.js';
 import { chipDef } from '../engine/chips/library.js';
@@ -14,8 +16,11 @@ export class SlotBattle extends Battle {
   super({ seed, encounter, player:{ name:hero.name, hp:400+tier*100, maxHp:400+tier*100, attack:2, rapid:4, charge:4, style:{element:hero.element}, folder:[], programs:{floatShoes:true} } });
   for (const enemy of this.livingEnemies()) { enemy.hp = Math.max(300, Math.round(enemy.hp * (enemy.kind === 'navi' ? 1.5 : 3))); enemy.maxHp = enemy.hp; }
   this.hero = hero; this.stage = stage; this.tier = tier; this.district = district;
+  this.heroEffects=[]; this.basicCooldown=0; this.sentry=null;
   this.reelRng = new Rng(seed ^ 0x51a7); this.reels=[0,1,2]; this.rollTimer=0; this.cooldown=0; this.rolls=0; this.match=0;
  }
+ // This mode allows heroes to cross the field. Occupancy and holes still apply.
+ canEnter(e,c,r,opts={}) { return super.canEnter(e,c,r,e===this.player?{...opts,ignoreArea:true}:opts); }
  // The custom screen is deliberately bypassed. Every hero owns their reel permanently.
  openCustom() { this.turn++; this.onCustomConfirm([]); }
  spin() {
@@ -28,7 +33,7 @@ export class SlotBattle extends Battle {
   this.match=count; const multiplier=count===3?2:count===2?1.35:1;
   const chips=this.reels.map(i => {
    const ability=this.hero.abilities[i]; const def=chipDef(ability.key);
-   return {key:def.key,name:ability.name,code:'*',def,kind:def.kind,klass:def.klass,damage:Math.round(def.damage*multiplier),element:def.element,boost:0};
+   return {slot:i,key:def.key,name:ability.name,code:'*',def,kind:def.kind,klass:def.klass,damage:Math.round(def.damage*multiplier),element:def.element,boost:0};
   });
   this.controller.setChips(chips); this.cooldown=180;
   this.emit('reelresult',{reels:[...this.reels],match:count});
@@ -41,15 +46,30 @@ export class SlotBattle extends Battle {
    const p=this.player;
    const targets=this.livingEnemies().filter(e=>!e.hidden);
    const target=targets.sort((a,b)=>Math.abs(a.row-p.row)-Math.abs(b.row-p.row)||a.hp-b.hp)[0];
-   // Move into a firing lane; escape dangerous terrain when there is a legal adjacent panel.
-   if(target && this.frame%12===0) {
-    const wanted=target.row<p.row?'up':target.row>p.row?'down':p.col<2?'right':null;
-    const dirs={up:[0,-1],down:[0,1],right:[1,0],left:[-1,0]};
-    if(wanted){const [dc,dr]=dirs[wanted]; if(this.canEnter(p,p.col+dc,p.row+dr))pad[wanted]=true;}
+   if(this.basicCooldown>0)this.basicCooldown--;
+   this.heroEffects=this.heroEffects.filter(f=>this.fightFrames-f.start<f.duration);
+   if(this.sentry){
+    const sentry=this.sentry;
+    if(--sentry.remaining<=0)this.sentry=null;
+    else if(--sentry.next<=0){
+     sentry.next=45;const enemy=this.livingEnemies().find(e=>!e.hidden);
+     if(enemy){effect(this,'gear',sentry,enemy,16);const hit={damage:sentry.damage,isChip:true};this.applyHit(enemy,hit,source(p,hit));}
+    }
    }
-   // Pulse A/B to use queued reel abilities and fire between rolls, without manual chip controls.
-   if(this.frame%2===0 && target && target.row===p.row) pad.a=this.controller.chips.length>0;
-   if(this.frame%24===0) pad.b=true;
+   if(target)this.player.facing=target.col<this.player.col?-1:1;
+   const controller=this.controller;
+   const free=!controller.action && !p.flinchTimer && !p.stunTimer && !p.slide;
+   if(free){
+    const chip=controller.nextChip;
+    const support=chip && ['recover','barrier'].includes(chip.def.behavior);
+    if((support || inReach(this,target)) && (chip || this.basicCooldown===0)){
+     if(chip){controller.chips.shift();controller.chipsUsed++;this.emit('chipuse',{name:chip.name,key:chip.key});}
+     controller.startAction(heroAction(this,target,chip));
+     this.basicCooldown=STYLES[this.hero.id].pace;
+    }else if(target && this.frame%10===0){
+     const direction=movement(this,target);if(direction)pad[direction]=true;
+    }
+   }
   }
   super.step(pad);
  }

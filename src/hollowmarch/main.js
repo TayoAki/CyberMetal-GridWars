@@ -1,7 +1,9 @@
+import { drawTerrain } from './terrain.js';
+import { drawHeroEffects } from './heroEffects.js';
 import { SlotBattle } from './battle.js';
 import { HEROES, DISTRICTS } from './roster.js';
 import { BattleView } from '../render/battleView.js';
-import { drawFxSprite } from '../render/sprites/index.js';
+import { abilityIcon, drawEnemySpell, drawBattleEffects, drawDamage, drawObject } from './art.js';
 import { floorPoint } from '../render/layout.js';
 const $=id=>document.getElementById(id), canvas=$('battle'), ctx=canvas.getContext('2d');
 const assets=new Map();
@@ -11,6 +13,8 @@ let b,view,stage=saved.unlocked,hero=HEROES.find(h=>h.id===saved.hero),resultSho
 const save=()=>{try{localStorage.setItem('hollowmarch-slots-v1',JSON.stringify(saved));}catch{}};
 const spriteId=()=>hero.id+(b.tier>1?`-l${b.tier}`:'');
 class IllustratedView extends BattleView{
+ spellSprite(g,s){drawEnemySpell(g,s,this.t);}
+ drawNumbers(g){drawDamage(g,this.nums,this.texts);}
  bodyPos(e){
   const target=super.bodyPos(e);this.positions??=new Map();
   const p=this.positions.get(e.id)??{...target};
@@ -21,18 +25,15 @@ class IllustratedView extends BattleView{
  draw(g){
   const bg=asset(b.district.map);if(bg.complete&&bg.naturalWidth)g.drawImage(bg,0,0,240,160);else{g.fillStyle='#30314a';g.fillRect(0,0,240,160);}
   g.fillStyle='#17152d30';g.fillRect(0,0,240,160);
-  for(let r=0;r<3;r++)for(let c=0;c<6;c++){
-   const p=b.field.get(c,r),x=c*40,y=74+r*24;
-   g.fillStyle=p.type==='broken'?'#111424bb':p.type==='ice'?'#9ceaff77':p.type==='lava'?'#ff744866':p.type==='poison'?'#bb6bff55':c<3?'#4bd1c421':'#c369d821';
-   g.fillRect(x+1,y+1,38,22);g.lineWidth=.45;g.strokeStyle=c<3?'#9cebdd77':'#d7a0d877';g.strokeRect(x+1,y+1,38,22);
-  }
+  drawTerrain(g,b,this.t);
   this.drawBodiesAndSpells(g);
-  for(const f of this.fx){if(f.age<0)continue;const p=floorPoint(f.ev.col??2.5,f.ev.row??1);drawFxSprite(g,f.ev,p.x,p.y,f.age);}
+  drawBattleEffects(g,this.fx);
+  drawHeroEffects(g,b);
   this.drawNumbers(g);
  }
  drawBody(g,e){
   if(e.hidden||e.removed)return;
-  if(e.kind==='object'){super.drawBody(g,e);return;}
+  if(e.kind==='object'){drawObject(g,e);return;}
   const p=this.bodyPos(e),isHero=e===b.player;
   const idx=e.kind==='navi'?0:1+(e.id%2);
   const id=isHero?spriteId():b.district.villains[idx];
@@ -42,9 +43,9 @@ class IllustratedView extends BattleView{
   const idle=asset(`${id}-idle`);const image=im.complete&&im.naturalWidth?im:idle;
   const animated=image===im&&pose!=='idle';const frameW=animated?(isHero?320:224):image.naturalWidth;
   const n=animated?Math.max(1,Math.round(image.naturalWidth/frameW)):1;
-  const f=animated?Math.floor(this.t/9)%n:0;
+  const f=animated?Math.floor((attacking?e.animT:this.t)/9)%n:0;
   const h=e.kind==='navi'?47:40,w=isHero?h*10/7:h;
-  g.save();if(!e.alive)g.globalAlpha=Math.max(0,e.deleteTimer/30);if(e.iframes&&this.t%8<3)g.globalAlpha=.6;
+  g.save();if(this.flash.has(e.id))g.filter='brightness(1.5)';if(isHero&&e.facing<0){g.translate(p.x*2,0);g.scale(-1,1);}if(!e.alive)g.globalAlpha=Math.max(0,e.deleteTimer/30);if(e.iframes&&this.t%8<3)g.globalAlpha=.6;
   g.fillStyle='#0b14264d';g.beginPath();g.ellipse(p.x,p.y,10,2.5,0,0,Math.PI*2);g.fill();
   const bob=moving?0:Math.sin(this.t/18+e.id)*.45;
   if(image.complete&&image.naturalWidth)g.drawImage(image,f*frameW,0,frameW,image.naturalHeight,p.x-w/2,p.y-h*.96-(e.z||0)+bob,w,h);
@@ -56,13 +57,14 @@ function start(next=stage){stage=next;b=new SlotBattle({hero,stage,seed:crypto.g
 function toast(text,frames=120){$('toast').textContent=text;toastUntil=b.frame+frames;}
 function close(){overlayOpen=false;$('overlay').hidden=true;b.paused=manualPause||document.hidden;}
 function show(html){overlayOpen=true;b.paused=true;$('overlay').innerHTML=html;$('overlay').hidden=false;$('overlay').querySelector('[data-close]')?.addEventListener('click',close);}
-$('heroes').onclick=()=>{show('<button class="close" data-close>Done</button><h1>Choose your outsider</h1><p>12 heroes. Each brings their own permanent reel.</p><div class="cards">'+HEROES.map(h=>`<button class="hero ${h===hero?'selected':''}" data-hero="${h.id}"><img src="/assets/hollowmarch/${h.id}-portrait.webp" alt=""><strong>${h.name}</strong><small>${h.role}</small><small>${h.abilities.map(a=>a.icon).join('　')}</small></button>`).join('')+'</div>');document.querySelectorAll('[data-hero]').forEach(el=>el.onclick=()=>{hero=HEROES.find(h=>h.id===el.dataset.hero);saved.hero=hero.id;save();start();});};
+$('heroes').onclick=()=>{show('<button class="close" data-close>Done</button><h1>Choose your outsider</h1><p>12 heroes. Each brings their own permanent reel.</p><div class="cards">'+HEROES.map(h=>`<button class="hero ${h===hero?'selected':''}" data-hero="${h.id}"><img src="/assets/hollowmarch/${h.id}-portrait.webp" alt=""><strong>${h.name}</strong><small>${h.role}</small><small class="ability-icons">${h.abilities.map((a,i)=>abilityIcon(h,i)).join('')}</small></button>`).join('')+'</div>');document.querySelectorAll('[data-hero]').forEach(el=>el.onclick=()=>{hero=HEROES.find(h=>h.id===el.dataset.hero);saved.hero=hero.id;save();start();});};
 $('map').onclick=()=>{show('<button class="close" data-close>Back</button><h1>A city out of place</h1><p>Clear each district to evolve your hero.</p><div class="map">'+DISTRICTS.map((d,i)=>`<div class="district"><small>${d.faction}</small><h2>${d.name}</h2><div class="nodes">${[0,1,2,3].map(n=>`<button data-stage="${i*4+n}" ${i*4+n>saved.unlocked?'disabled':''} aria-label="${d.name} encounter ${n+1}">${i*4+n>saved.unlocked?'🔒':n===3?'♛':n+1}</button>`).join('')}</div></div>`).join('')+'</div>');document.querySelectorAll('[data-stage]').forEach(el=>el.onclick=()=>start(Number(el.dataset.stage)));};
 $('pause').onclick=()=>{manualPause=!manualPause;b.paused=manualPause||overlayOpen;$('pause').textContent=manualPause?'▶':'Ⅱ';};
 $('spin').onclick=()=>{if(b.spin()){toast('');navigator.vibrate?.(12);}};
 document.addEventListener('visibilitychange',()=>{b.paused=document.hidden||manualPause||overlayOpen;last=performance.now();acc=0;});
 function tick(){
  b.step();const events=b.drainEvents();view.consume(events);view.update();
+ const special=events.find(e=>e.type==='heroaction'&&e.signature);if(special)toast(special.name,80);
  const reelEvent=events.find(e=>e.type==='reelresult');if(reelEvent)toast(b.match===3?'TRIPLE MATCH · ×2 POWER':b.match===2?'DOUBLE MATCH · BOOSTED':'Abilities unleashed');
  if(b.frame>toastUntil)$('toast').textContent='';
  if(b.done&&!resultShown){resultShown=true;const won=b.result.won;if(won){saved.unlocked=Math.max(saved.unlocked,Math.min(11,stage+1));save();}show(`<div class="result"><span>${b.district.faction}</span><h1>${won?(stage%4===3?'DISTRICT CLEARED':'VICTORY'):'RISE AGAIN'}</h1><p>${won&&stage===11?'The city is yours. Replay with another hero.':won&&stage%4===3?'New district. New look. More power.':won?'Your next encounter awaits.':'Try another hero or roll more often.'}</p><button id="next">${won&&stage<11?'Continue':'Play again'}</button><span class="muted">${b.rolls} rolls · ${Math.round(b.fightFrames/60)} seconds</span></div>`);$('next').onclick=()=>start(won&&stage<11?stage+1:stage);}
@@ -70,7 +72,7 @@ function tick(){
 function render(){
  ctx.setTransform(6,0,0,6,0,-150);ctx.imageSmoothingEnabled=true;view.draw(ctx);
  $('hp').textContent=`${Math.max(0,b.player.hp)} / ${b.player.maxHp} HP`;
- document.querySelectorAll('.reel').forEach((el,i)=>{const rolling=b.rollTimer>0 && b.rollTimer>(2-i)*18;const ix=rolling?Math.floor(b.frame/4+i)%4:b.reels[i],a=hero.abilities[ix];el.classList.toggle('rolling',rolling);el.classList.toggle('match',!rolling&&b.match>1&&b.reels.filter(x=>x===ix).length>1);el.querySelector('b').textContent=a.icon;el.querySelector('small').textContent=a.name;});
+ document.querySelectorAll('.reel').forEach((el,i)=>{const rolling=b.rollTimer>0 && b.rollTimer>(2-i)*18;const ix=rolling?Math.floor(b.frame/4+i)%4:b.reels[i],a=hero.abilities[ix];el.classList.toggle('rolling',rolling);el.classList.toggle('match',!rolling&&b.match>1&&b.reels.filter(x=>x===ix).length>1);if(el.dataset.icon!==hero.id+ix){el.querySelector('b').innerHTML=abilityIcon(hero,ix);el.dataset.icon=hero.id+ix;}el.querySelector('small').textContent=a.name;});
  const busy=b.rollTimer||b.cooldown||b.controller.chips.length;
  $('spin').disabled=b.phase!=='fight'||b.paused||!!busy;
  $('spin').innerHTML=b.rollTimer?'ROLLING<small>LET FATE DECIDE</small>':b.cooldown?`${Math.ceil(b.cooldown/60)}s<small>RECHARGING</small>`:b.controller.chips.length?'CASTING<small>ABILITIES QUEUED</small>':'SPIN<small>ROLL YOUR ABILITIES</small>';
