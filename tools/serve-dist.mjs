@@ -28,12 +28,16 @@ async function page(file, type, cache) {
 
 const PAGES = {
   '/': await page('site/index.html'),
-  '/grid': await page('dist/cybermetal-gridwars.html'),
+  '/grid': await page('dist/hollowmarch.html'),
+  '/grid-legacy': await page('dist/cybermetal-gridwars.html'),
   '/world': await page('dist/world.html'),
   '/assets/mecha.glb': await page('assets/mecha.glb', 'model/gltf-binary', 'public, max-age=86400'),
 };
 for (const f of await readdir(resolve(root, 'assets/og')).catch(() => [])) {
   if (f.endsWith('.png')) PAGES[`/og/${f}`] = await page(`assets/og/${f}`, 'image/png', 'public, max-age=86400');
+}
+for (const f of await readdir(resolve(root, 'assets/hollowmarch'))) {
+  if (f.endsWith('.webp')) PAGES[`/assets/hollowmarch/${f}`] = await page(`assets/hollowmarch/${f}`, 'image/webp', 'public, max-age=86400');
 }
 const ALIASES = { '/index.html': '/', '/grid/': '/grid', '/world/': '/world', '/daily/': '/daily' };
 const HEADERS = {

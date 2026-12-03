@@ -1,0 +1,834 @@
+{
+  "origin": "Original imagegen art; cropped, registered and exported as WebP. No competitor art used.",
+  "animation": "New sprites: two generated running poses; three attack frames use idle, attack, idle. Original heroes retain six-frame strides.",
+  "assets": [
+    {
+      "file": "dist/tactics/nyx-l2-portrait.webp",
+      "sha256": "37633bc391887b61dbd56dd2841409205f7e073f8324492fa14c2d4bd187d146"
+    },
+    {
+      "file": "dist/tactics/nyx-l3-run.webp",
+      "sha256": "fd2d5aa03ed8062345e430d6371c04c76899d36cc4e3097df596f2de18e7dd36"
+    },
+    {
+      "file": "dist/tactics/nyx-l3-stride.webp",
+      "sha256": "af08a1f4125af971aa4a2bd909e4bc67342414d72563e741da309626b49b78e7"
+    },
+    {
+      "file": "dist/tactics/brann-l2-idle.webp",
+      "sha256": "87aaec4d41ac4f7bb0ec57a80d67ea8745db4762be238e6952df89bb43c5f897"
+    },
+    {
+      "file": "dist/tactics/brann-l3-run.webp",
+      "sha256": "49602d115840d1eaf1197d18a9c016f45ffef6af280fb31f0a0aba4a65786f96"
+    },
+    {
+      "file": "dist/tactics/ember-l3-stride.webp",
+      "sha256": "192197526f178943a28773ce30488e68024732cb8ff459c34cd785337cabbea8"
+    },
+    {
+      "file": "dist/tactics/nyx-l3-action.webp",
+      "sha256": "19947a60b3331bc27564a9bb771785ab7df3c6b19e0468e741e2403c104c8966"
+    },
+    {
+      "file": "dist/tactics/ember-l2-action.webp",
+      "sha256": "a9fd70c83c77a8f217d28e9986d403a70a265b4024bdae681468bcf1c47d9a57"
+    },
+    {
+      "file": "dist/tactics/nyx-l3-portrait.webp",
+      "sha256": "7079cbc31ee7a8a620ada9852a3dc964eb387c4feda0cc5c72201a651ef50569"
+    },
+    {
+      "file": "dist/tactics/ember-action.webp",
+      "sha256": "2271c89be46f65df636d8b8e558bd2bc431bae00673da6d80d9e18bbd7c085f2"
+    },
+    {
+      "file": "dist/tactics/nyx-l3-idle.webp",
+      "sha256": "2c3f3f4513078004fd97e35820a14dd7b582cb38ce2ac929fdf02a3da8425ff2"
+    },
+    {
+      "file": "dist/tactics/nyx-l2-action.webp",
+      "sha256": "f11db5a33101ad9ab34fe89d595fdca3e7fc927b9d7bb34906a6ed8f10e0f7b6"
+    },
+    {
+      "file": "dist/tactics/brann-run.webp",
+      "sha256": "14c16caf2bdbfd76e01a76e44e0f438fc1b3d686262e0cf8136a5496571402eb"
+    },
+    {
+      "file": "dist/tactics/ember-l3-idle.webp",
+      "sha256": "ef9f0d709aee36880baf0a799d55f75b8e51cbbca5facd631411264b472d1ba7"
+    },
+    {
+      "file": "dist/tactics/ember-l2-portrait.webp",
+      "sha256": "627ee8602b38cb9de74e9a4e1e816c7cb37000a5276f610cff71ce2c16f7cf28"
+    },
+    {
+      "file": "dist/tactics/nyx-run.webp",
+      "sha256": "bbee9e4053b2df6e823e9e176a9ebebbecf22c938713b9663868041311158896"
+    },
+    {
+      "file": "dist/tactics/ember-l2-strike.webp",
+      "sha256": "747820a8e7dbd8524fd7bedc3955aefd83caf87c9a091cac9c5cfd0f26d12582"
+    },
+    {
+      "file": "dist/tactics/nyx-portrait.webp",
+      "sha256": "642269f94927dfd6cabdeb756cbefb2a1e50b476ccff66a69bd53d9718ea330a"
+    },
+    {
+      "file": "dist/tactics/brann-stride.webp",
+      "sha256": "989766b41997c104d795f3abde3a89a1057d56b127e75d9ae1c7f14b29a54849"
+    },
+    {
+      "file": "dist/tactics/brann-l2-action.webp",
+      "sha256": "ab3785241c5aac16799e25040f369934b6bdfc5707c2b22d6113b38d66a667c0"
+    },
+    {
+      "file": "dist/tactics/nyx-l2-stride.webp",
+      "sha256": "4aa5e66a07e6fc1001e37611d562f3e91c4e89644b2f72799514867ba7277e28"
+    },
+    {
+      "file": "dist/tactics/brann-idle.webp",
+      "sha256": "2c7687110d96f9f91db4161d86a4695ad2d2c17debab2310a7db16452157f2a3"
+    },
+    {
+      "file": "dist/tactics/ember-stride.webp",
+      "sha256": "8d638a1cc833907e18e6892603562968aa78cebc992979a0245001e6bcfa2552"
+    },
+    {
+      "file": "dist/tactics/brann-l3-action.webp",
+      "sha256": "9d4a30af080dc6b2a8c902efb99694443975982f407c94058891b02c93bcca1b"
+    },
+    {
+      "file": "dist/tactics/brann-strike.webp",
+      "sha256": "fda0b0e76c187849bef2e6532661315d3c07c873aaf1345dab25a375e34fa1e2"
+    },
+    {
+      "file": "dist/tactics/nyx-l2-strike.webp",
+      "sha256": "5c03d6b45072bbc8ebd3b9b41ef359d52c2ffe3c08773fbbfa6ebda20c1655f0"
+    },
+    {
+      "file": "dist/tactics/nyx-strike.webp",
+      "sha256": "abb7cba53884542228315052fb8a8795a1e811cfdd115e4aa9d5ef442d59c8a3"
+    },
+    {
+      "file": "dist/tactics/nyx-stride.webp",
+      "sha256": "8ef58349de116b6935902ea50a6808d8ca6adcb92f2fa31be225897da9fa20a3"
+    },
+    {
+      "file": "dist/tactics/nyx-l2-idle.webp",
+      "sha256": "15335659c2b639f5400d6bbb9e4489e7265aa18d38d4268aab0544e3c9295a83"
+    },
+    {
+      "file": "dist/tactics/ember-l3-portrait.webp",
+      "sha256": "6c4536cf3061c2a7b638fd1352c03858f1c9ae4f343b74b9010e11b45598dbaf"
+    },
+    {
+      "file": "dist/tactics/brann-action.webp",
+      "sha256": "a40b36fcaab31095d0cd1ab7bec1eabc7dedd1a049eaa32c3ae8b984fbaeda56"
+    },
+    {
+      "file": "dist/tactics/ember-idle.webp",
+      "sha256": "2020dc451b633c2d8ecc3ba2767e4ae6ffd83d83be3c4916b9a0141d6db816dd"
+    },
+    {
+      "file": "dist/tactics/ember-l2-run.webp",
+      "sha256": "498a69a5addaac4416e1b10163b14ad060dbebfb51fd50e1eb2efb1a2f706ff9"
+    },
+    {
+      "file": "dist/tactics/ember-portrait.webp",
+      "sha256": "de525a1850687faf5e97313333b08ef5ef657a99e4c19efb77289237d942e0ba"
+    },
+    {
+      "file": "dist/tactics/ember-l3-action.webp",
+      "sha256": "9b9a4f863de78d4f7230e7ad607d4b3b576a9763576af85723842286d0c84ec5"
+    },
+    {
+      "file": "dist/tactics/brann-l3-stride.webp",
+      "sha256": "b2872bb7ca45832d3ea50d46ae5f1e2023c12f72c8912d9ce6cf9e083f66549e"
+    },
+    {
+      "file": "dist/tactics/nyx-l3-strike.webp",
+      "sha256": "3315b793ebf21778896170090c95db596045b50635e31a9a5561368a310b7143"
+    },
+    {
+      "file": "dist/tactics/brann-l2-stride.webp",
+      "sha256": "6da7b9b286bb6953b007aea7e3ad1dbd8ba3240101daa47f380828b62a5a96b6"
+    },
+    {
+      "file": "dist/tactics/brann-l3-strike.webp",
+      "sha256": "e0addca308c3e0a204b569f39bac7b104228dc6216c602427fd299103d77e8f8"
+    },
+    {
+      "file": "dist/tactics/nyx-idle.webp",
+      "sha256": "10674b4a4a44a8e1ff123ff50cfaec5a86b68cfc812bc4844ce1ed5ed44f58c0"
+    },
+    {
+      "file": "dist/tactics/ember-l3-strike.webp",
+      "sha256": "4c6b9c6792f3ad72561b5911dde0995becf6a1e824f7d695c05d8c77392ad7a0"
+    },
+    {
+      "file": "dist/tactics/nyx-l2-run.webp",
+      "sha256": "330196594b99ddf4246a7254ea85e2d29ecf69d1d0b0bc3e1cc0bb8aac9baef0"
+    },
+    {
+      "file": "dist/tactics/ember-l3-run.webp",
+      "sha256": "386dd7cfef77dcb6fc4b3179bde7e490073f1a6a14146e2a622e64393ff37415"
+    },
+    {
+      "file": "dist/tactics/ember-run.webp",
+      "sha256": "1cf76f379d37420e9fa98eea09ad4a042db69e1343bb57351060ec93f5dca4ec"
+    },
+    {
+      "file": "dist/tactics/brann-l2-run.webp",
+      "sha256": "6c3fa6ee7297c2f5cfb96f6ba378134bd1d855b23a1553411d34eb0380cb42c1"
+    },
+    {
+      "file": "dist/tactics/brann-l2-strike.webp",
+      "sha256": "8be239552a8f7b33e6e5a7115710fd0c6b6a14da998b218d40b7431d3e804b74"
+    },
+    {
+      "file": "dist/tactics/brann-l2-portrait.webp",
+      "sha256": "348bca6e94e4a2d52b99fd88c13b01b5f9bd248f6600aedfd1ead3220b7fe17a"
+    },
+    {
+      "file": "dist/tactics/ember-l2-stride.webp",
+      "sha256": "1f3ccd6305cd1f0b8b84827a95aaa43f7975cec800a6981bd8c2ea4da2ebc12d"
+    },
+    {
+      "file": "dist/tactics/ember-strike.webp",
+      "sha256": "fd672d98b6832366bd594de08c0555098fcc3eaf9d1a60e25a6aac38a9a14c31"
+    },
+    {
+      "file": "dist/tactics/brann-l3-idle.webp",
+      "sha256": "74a1008513d2c9203dcec792d33ea978b98abe72bd5cfc35c31177ab9df98406"
+    },
+    {
+      "file": "dist/tactics/brann-portrait.webp",
+      "sha256": "1a86d75f04062ad7d975cbb6edbd824d78b81f7919a169d2295476e5ea598b64"
+    },
+    {
+      "file": "dist/tactics/nyx-action.webp",
+      "sha256": "4d1fb9d676a58a15deb9afc975d895e97ecef0e0753e65f1941e710e118d3e91"
+    },
+    {
+      "file": "dist/tactics/ember-l2-idle.webp",
+      "sha256": "cfacea6aedf811feff7825fe5dfe223b8af427ed0c000d373479a9c3d8b3298c"
+    },
+    {
+      "file": "dist/tactics/brann-l3-portrait.webp",
+      "sha256": "3ad55d2de1dd3b5809b0cc46052ae001a400c0bda2db9a3fafbf353317fd3889"
+    },
+    {
+      "file": "dist/tactics/rook-idle.webp",
+      "sha256": "9e58c959a70b3f3eff619749b5ffc38a3be2d1f3d389836b4a6f573c006b179f"
+    },
+    {
+      "file": "dist/tactics/iris-l3-run.webp",
+      "sha256": "885ef0d41d509e4c2033a06678c65a4ad169d5c41105e8c22f46a8efcb2ed2be"
+    },
+    {
+      "file": "dist/tactics/volt-l3-stride.webp",
+      "sha256": "84bca235b366088f00bc312186b6d3dd859bfcba71fa718228da2afe6517c610"
+    },
+    {
+      "file": "dist/tactics/volt-l2-strike.webp",
+      "sha256": "f8fbbcf27d47f8fa3dd13b2807492e6b7a5215a934820ab2d075b792eb35d872"
+    },
+    {
+      "file": "dist/tactics/iris-l2-strike.webp",
+      "sha256": "d15d638b197df9fc495b1531db0a373a769093eab592e03020c8c7d7f49ea48e"
+    },
+    {
+      "file": "dist/tactics/volt-portrait.webp",
+      "sha256": "f885ffea034f76fb171913af1c5b28116ff64f945c3cf171203e8d869c9af7e9"
+    },
+    {
+      "file": "dist/tactics/volt-strike.webp",
+      "sha256": "f97c3d578b2883415ffee7f23ce26f5ce4e68d5a6a5731dfc18c37062ce3a70b"
+    },
+    {
+      "file": "dist/tactics/iris-l3-strike.webp",
+      "sha256": "c820a6f142424dabe908b0bdf37e0223f88814511b16260c043e121592dc6304"
+    },
+    {
+      "file": "dist/tactics/iris-l3-portrait.webp",
+      "sha256": "5525f7554178b940f56b6b3a9588d8fd460e97591b4fa83876bf4d8791cad4dc"
+    },
+    {
+      "file": "dist/tactics/rook-l2-portrait.webp",
+      "sha256": "1a7c9b02327f43618863f4c2e0b3bd7e728382b4ae55d258fdfb631755cc84c4"
+    },
+    {
+      "file": "dist/tactics/rook-l3-stride.webp",
+      "sha256": "28db2e2ce7dcdeaa238ef7346521ff5c9c04d9da7572bf09f3680cc80ead9cc9"
+    },
+    {
+      "file": "dist/tactics/rook-run.webp",
+      "sha256": "397243fef7d45d060f40dffb6cb77cca754688c6ca766f7f6d275cf18a1f8e72"
+    },
+    {
+      "file": "dist/tactics/rook-l2-idle.webp",
+      "sha256": "257104142edca354ca02310a065802ad29a88249d9158a4fc2e34a8420deb98b"
+    },
+    {
+      "file": "dist/tactics/rook-strike.webp",
+      "sha256": "bec5e85df07f0d1792f5d584f198c1397a20266cd0eb28ee7eadadca097f36ae"
+    },
+    {
+      "file": "dist/tactics/volt-l2-idle.webp",
+      "sha256": "680be44d3d4e346eeda19e9380390773f96da2570e3da55ea895df841434f29d"
+    },
+    {
+      "file": "dist/tactics/volt-l3-portrait.webp",
+      "sha256": "066385409a1d37c66f27036b7091640b116d25970a5be1e4f6142a0de4e3430f"
+    },
+    {
+      "file": "dist/tactics/iris-l3-stride.webp",
+      "sha256": "03e26ca566ef5679511a7c8e71cd88acc58dbe027691aa2b465ad31410d93fc1"
+    },
+    {
+      "file": "dist/tactics/iris-stride.webp",
+      "sha256": "1f84ee3a508f4ba923e9484360f9e4beafd05fc431805578ecbd123c0c79b620"
+    },
+    {
+      "file": "dist/tactics/volt-l3-action.webp",
+      "sha256": "8708a8376c2eb3e7e8a79b43bbd0172c2290cae99dd36f978b8addf711432ff7"
+    },
+    {
+      "file": "dist/tactics/rook-l2-run.webp",
+      "sha256": "605f0128b7fa8ed22968c9facbf95ead2a3486afa18c84bcc042b94ca9a41f68"
+    },
+    {
+      "file": "dist/tactics/volt-l2-portrait.webp",
+      "sha256": "386bdd07f72037531db4174dc7dbf3b01654d9b1d696a69806277533668719c6"
+    },
+    {
+      "file": "dist/tactics/volt-l2-run.webp",
+      "sha256": "993b9eba3132f09a12ee949e1474a00a5c76983ae82d64c249ec93d2ea7fc8c1"
+    },
+    {
+      "file": "dist/tactics/rook-l3-idle.webp",
+      "sha256": "954927d0eaecd50a84bf0c7644c9a8d05688b26b68e6ee2ef38e5a72b995989c"
+    },
+    {
+      "file": "dist/tactics/rook-l3-strike.webp",
+      "sha256": "bae6f86efe76916849df6b10d2a1a1c26010ce8c676c53b5d8787a80dc053416"
+    },
+    {
+      "file": "dist/tactics/iris-l2-stride.webp",
+      "sha256": "f67e0de3fc1b0e81a6c0f3e04a51940603f6e90b8703343f79d5c0ee76597911"
+    },
+    {
+      "file": "dist/tactics/rook-stride.webp",
+      "sha256": "7eef61988d5ad3a606fb2a8afb15d44ef4d5a3b17ba11278110856029aa25e4c"
+    },
+    {
+      "file": "dist/tactics/volt-l3-run.webp",
+      "sha256": "dff6a5b4262b64897189b6a5a3faecd598b62977b56b99f46d0dd14336b1ce5a"
+    },
+    {
+      "file": "dist/tactics/volt-action.webp",
+      "sha256": "318ed6918eb6628b99686b6285d814a15beeea996df4985ec7f8a689e21f0284"
+    },
+    {
+      "file": "dist/tactics/volt-stride.webp",
+      "sha256": "1731281effbd849341bcb7ce8dd2da63fcb914c8ec192a0f2549ccccc01a3cf6"
+    },
+    {
+      "file": "dist/tactics/rook-action.webp",
+      "sha256": "e14723af91343b5ab446919e22a858557753799ba234ee41d05e5a2b34138f5f"
+    },
+    {
+      "file": "dist/tactics/iris-l2-run.webp",
+      "sha256": "043a7bf8f2b992f9e2bdee6ed29bba464ec677273e2946ecca6a7153285fcb1b"
+    },
+    {
+      "file": "dist/tactics/iris-l3-idle.webp",
+      "sha256": "6fd6d26890415b05c6194f00ead7e804704c9307abc326473838a1a55369813a"
+    },
+    {
+      "file": "dist/tactics/iris-l2-idle.webp",
+      "sha256": "32caf0df91f126cd0cdd693031a64fc8d6cb6fab1ba27feed6a26c4f3c497597"
+    },
+    {
+      "file": "dist/tactics/volt-l3-idle.webp",
+      "sha256": "bc51757c1a75cd993ab7a57058c47a325fa8f9b17ca58f634db56baf7e0234e6"
+    },
+    {
+      "file": "dist/tactics/rook-l2-stride.webp",
+      "sha256": "28bfde0dd5fe9c19de1cb4e9a5efa4221f0332314ffe3e4360e18529612f65e2"
+    },
+    {
+      "file": "dist/tactics/iris-l3-action.webp",
+      "sha256": "1f8128c963ef4644c3d8b56b25fcfb44359b602c24603329c7366701e6634e1f"
+    },
+    {
+      "file": "dist/tactics/iris-portrait.webp",
+      "sha256": "c6f6303a69353c5e02515aa1e486c11da8b11ea885b30d61e07776bcdafbb068"
+    },
+    {
+      "file": "dist/tactics/iris-l2-action.webp",
+      "sha256": "7df9d86f34522df41578f04ac81af4092a9db1a5427239d7e28f6ae89be2b04f"
+    },
+    {
+      "file": "dist/tactics/iris-strike.webp",
+      "sha256": "d232a94e208396268c9d3d637c88af24de21af1941ca9a651516ee3af81364a6"
+    },
+    {
+      "file": "dist/tactics/rook-l3-action.webp",
+      "sha256": "0126fca79bd77d1785506b00ab281f9c95d9b5ebaf05be454bde8ec53424a3c2"
+    },
+    {
+      "file": "dist/tactics/rook-l2-action.webp",
+      "sha256": "5e9dc9dc3b607743aa5cd19c57f8164847de77dba592865a5af555ab9c703314"
+    },
+    {
+      "file": "dist/tactics/iris-idle.webp",
+      "sha256": "e559aab49c3ece31be4ba3d4a13e2e9bf30db0f2c0cba5fcd0aa5d6a623c2be6"
+    },
+    {
+      "file": "dist/tactics/rook-l3-portrait.webp",
+      "sha256": "8fcc1f2baf575c70db9ecaeb0f4494477beeaf041e13c1ce8789b68b0e9268b1"
+    },
+    {
+      "file": "dist/tactics/volt-idle.webp",
+      "sha256": "f0bcad98992eadb363f146bf292e9ab55da728101513833d035e6bc74ef80312"
+    },
+    {
+      "file": "dist/tactics/iris-run.webp",
+      "sha256": "5f6e190b684bea1a2d5516916e03e7f9f6332dafbaff414a31f35d28950bb01d"
+    },
+    {
+      "file": "dist/tactics/volt-run.webp",
+      "sha256": "42091ffcb37f54bf5057ed20e6252c166e93cb6016ce5d0de2602e7354a8d61e"
+    },
+    {
+      "file": "dist/tactics/iris-l2-portrait.webp",
+      "sha256": "ac62314e641fcb5497ccf8ea125d84915a54f13eb33568ae0544e9cc15b028ff"
+    },
+    {
+      "file": "dist/tactics/volt-l2-action.webp",
+      "sha256": "282118f6371adc9f71b095213d69893f6ca22e4d689da5e7e2750e3bc64c2e73"
+    },
+    {
+      "file": "dist/tactics/rook-l3-run.webp",
+      "sha256": "da5cd8760d385f9ba8ee4be27cbdd48869b259c1b782e1046099261bc87d2488"
+    },
+    {
+      "file": "dist/tactics/rook-portrait.webp",
+      "sha256": "3afa5c2bf01f7d7b1b837cc9f6359af3735dd85439757bbeee8b3c1161a2442b"
+    },
+    {
+      "file": "dist/tactics/rook-l2-strike.webp",
+      "sha256": "d911f40c63b9d515319223199393f4c89ed7245404fa3fcc7d736f04966367f6"
+    },
+    {
+      "file": "dist/tactics/volt-l2-stride.webp",
+      "sha256": "5313d9c911f230977b3bb98d70bd95d7ea7f2475342256ad323768acf447e8a3"
+    },
+    {
+      "file": "dist/tactics/iris-action.webp",
+      "sha256": "3dc053697b9391e042df0c950327a4e6a699e8a0fce8065bcbfb99aa296ffd10"
+    },
+    {
+      "file": "dist/tactics/volt-l3-strike.webp",
+      "sha256": "154b62bb38895be68250b5e12643dec25cd58410322dbc4918bf513d61b807b9"
+    },
+    {
+      "file": "dist/tactics/mira-l3-portrait.webp",
+      "sha256": "33678c55aa1e1867ac0c7f4709e3258c7b3d979e59c68aa12684c6bd5d0092fb"
+    },
+    {
+      "file": "dist/tactics/mira-l3-stride.webp",
+      "sha256": "4b5c120ad57ec19611dcbd94461dde27d04df58f9b5b2a2c7bf21681bda068f0"
+    },
+    {
+      "file": "dist/tactics/mira-l2-strike.webp",
+      "sha256": "865367cc727c87fa897613a9931936a7019eed75ce55fb328957070988a5e437"
+    },
+    {
+      "file": "dist/tactics/thorn-action.webp",
+      "sha256": "ecb37cdf36e2695823e8512589f40112d55e401d97aba35b7116ab866e32f555"
+    },
+    {
+      "file": "dist/tactics/lumen-l3-portrait.webp",
+      "sha256": "876d624dcf72bdf30169bf410d016d4d61cfb6e729b890e590612cbb78708c4a"
+    },
+    {
+      "file": "dist/tactics/thorn-l2-action.webp",
+      "sha256": "5240edb5dde50a12601b89d07d14ad1d2cd8e051b7897722949e590799e39d43"
+    },
+    {
+      "file": "dist/tactics/mira-l2-idle.webp",
+      "sha256": "3e1b479d755af41529f5650179b480ec15ab561323f7accdad84e5c3378ff8d2"
+    },
+    {
+      "file": "dist/tactics/thorn-stride.webp",
+      "sha256": "4ac5e1c558129078cbdf8e057006a95d3d2c4f4bd6b2c24427d15d314bde1659"
+    },
+    {
+      "file": "dist/tactics/lumen-l3-run.webp",
+      "sha256": "37885e1985279aeb7261544d09db7bb3e52550c40c89c694f032159085cec07e"
+    },
+    {
+      "file": "dist/tactics/lumen-l2-portrait.webp",
+      "sha256": "1efe37c8a579c3c38ae0937dd99af58c24b73742bff3dd4dc67ed4a86bdf2069"
+    },
+    {
+      "file": "dist/tactics/mira-l3-action.webp",
+      "sha256": "a6163f0cd0f9b4c1108825b9ec96504a91376b809ff0c3876f531ce6f8f64f6f"
+    },
+    {
+      "file": "dist/tactics/thorn-l2-run.webp",
+      "sha256": "80e8fd61eb4053e77148c105ee86c31ab5f19bad851a4f72f83f21bf6493ccbc"
+    },
+    {
+      "file": "dist/tactics/thorn-l2-strike.webp",
+      "sha256": "2561d3932d053e6a54c23860da42c7db4ef17fafdf785e78c2217a75b3be4558"
+    },
+    {
+      "file": "dist/tactics/thorn-l3-strike.webp",
+      "sha256": "3d9392ad189292348a87aa1f7b56c7d605b56a76ae1a5f985cce3d04af9e9e75"
+    },
+    {
+      "file": "dist/tactics/mira-l3-idle.webp",
+      "sha256": "1537676cd23744a1b6fcc83a302b20d3c3f5342d52acbd594d69eb7e41789b0d"
+    },
+    {
+      "file": "dist/tactics/thorn-l3-run.webp",
+      "sha256": "ffa8d463b9afb6d13b743a4b0d54a5665782ab6966e66d65db3cb8a0dcc70b2e"
+    },
+    {
+      "file": "dist/tactics/mira-l2-run.webp",
+      "sha256": "a4b2d0c19d79772b59c731875147005f22c44b29d5616977b22561e393fe2635"
+    },
+    {
+      "file": "dist/tactics/lumen-l3-strike.webp",
+      "sha256": "644cda85f36d6467796a63d51ee79c752faaf4abfc0c7603d621fc83d4aa0cd6"
+    },
+    {
+      "file": "dist/tactics/lumen-l2-stride.webp",
+      "sha256": "192f9f6a0697ee8f3571aba6a73a378369c6dfa8b04f66b0822278bf8fc9d2f6"
+    },
+    {
+      "file": "dist/tactics/lumen-l2-action.webp",
+      "sha256": "cf99b013d1aec97952e6f5df6ab2fb140513665d538df807af9dca7de357fc3d"
+    },
+    {
+      "file": "dist/tactics/lumen-l3-idle.webp",
+      "sha256": "096eb6928c0c79a57a95d3ef871870f700bd9dc8399613728eecb531465ba6f8"
+    },
+    {
+      "file": "dist/tactics/thorn-l3-idle.webp",
+      "sha256": "08cc87a9bd5d88f1f996b575c9a086cd97b75d47dc3d0f9becb848b3bf2da9b5"
+    },
+    {
+      "file": "dist/tactics/lumen-l3-action.webp",
+      "sha256": "4e239801b0e00d82bed0588e015369dfe34f389b3320aedadd308292b6b93e45"
+    },
+    {
+      "file": "dist/tactics/lumen-strike.webp",
+      "sha256": "e6980e7c837e06f78e0a8bedfe7cbe618b37ff7b48c589c2bcee2846f7bbd360"
+    },
+    {
+      "file": "dist/tactics/lumen-idle.webp",
+      "sha256": "5c27cf2c637d9352aefd8dcb9cd34eb2b27342db14befb1074b735e2d5deb37f"
+    },
+    {
+      "file": "dist/tactics/mira-l3-strike.webp",
+      "sha256": "c4b29d67425c9bc352546137cebadab1115cf4db3b5727e823702f18a0c6a684"
+    },
+    {
+      "file": "dist/tactics/thorn-run.webp",
+      "sha256": "af1e2b92ea3ada7d2da6581d7c75a63cf43f182f8697bbaa9faee21df216fb8d"
+    },
+    {
+      "file": "dist/tactics/mira-stride.webp",
+      "sha256": "197552f8b3b658d240239af5360722bf53980f2e68f7f6f06fd85f4a2fc34a25"
+    },
+    {
+      "file": "dist/tactics/mira-portrait.webp",
+      "sha256": "4780d8a9c8b68bee287133a0cd83a310a888dcf9ef721747c5f4ef0d0e186b6b"
+    },
+    {
+      "file": "dist/tactics/thorn-portrait.webp",
+      "sha256": "97791eb38f89cb913a5fbbb2a119f0fc8762c8406dd735dac84d4dbfc4e44001"
+    },
+    {
+      "file": "dist/tactics/mira-l2-action.webp",
+      "sha256": "1928ad0a08bd39e06e1c535a99ffb0526fb03cf8d7c86109b88bed8728c750e5"
+    },
+    {
+      "file": "dist/tactics/thorn-idle.webp",
+      "sha256": "78c44d633f1edff699f91be71a3e3d2d8fde4b503a479e6b2a86853c1c0708f1"
+    },
+    {
+      "file": "dist/tactics/mira-action.webp",
+      "sha256": "b6e3a69fc9a5c67176fc413cdfbf3cc0d2ef953c64c3174853fd9d5ac94beb9f"
+    },
+    {
+      "file": "dist/tactics/thorn-l2-portrait.webp",
+      "sha256": "bae9669ee02723fbf711e73ec328c6190dd82860adbfb641cb722ed8cc4482c6"
+    },
+    {
+      "file": "dist/tactics/lumen-run.webp",
+      "sha256": "26182e995688018b97bd8f9a1c9e16a695fcf5269772a1026c395216a82166a9"
+    },
+    {
+      "file": "dist/tactics/thorn-l3-action.webp",
+      "sha256": "69a65b55b58e77ee7ece7acc7de3797458d2c31bf521ff7064af8f4d77617243"
+    },
+    {
+      "file": "dist/tactics/lumen-l2-idle.webp",
+      "sha256": "251542e95940f565f01f328132786d19ebe1061a2c04a02d903eba92056597de"
+    },
+    {
+      "file": "dist/tactics/thorn-l3-stride.webp",
+      "sha256": "c832993a8bd32d5b1d75caa5634ebe3590ce361225c4c259af864a3900f4df97"
+    },
+    {
+      "file": "dist/tactics/mira-l2-stride.webp",
+      "sha256": "6153411cdb2e5fe0e420ea1f44fd0df995bfdd8fc5ef515e6f2ba10809ad6704"
+    },
+    {
+      "file": "dist/tactics/thorn-l2-stride.webp",
+      "sha256": "c66fc06908360603e2dec4bc20d06d106b48a7e0ef4ace4939fe03a4572c35ec"
+    },
+    {
+      "file": "dist/tactics/thorn-strike.webp",
+      "sha256": "359c18b702c25ca0780edf24dd1a4f67a2027e86076fc986d85247efa0fc7226"
+    },
+    {
+      "file": "dist/tactics/lumen-l2-run.webp",
+      "sha256": "d27d5a35bcc45ab75d2e3dc332c0d52897d0f303e81fdcc7fdd4b1b06a545c2a"
+    },
+    {
+      "file": "dist/tactics/lumen-l3-stride.webp",
+      "sha256": "9a3c247d7bac16c8b313943ee5882b1f35ea2e09ead40af0ed1256c740fd5f81"
+    },
+    {
+      "file": "dist/tactics/mira-run.webp",
+      "sha256": "b9247e719aa4e7fa0a4ae78cf896fcba5b1653056c6307a7684d86d40fd16729"
+    },
+    {
+      "file": "dist/tactics/lumen-l2-strike.webp",
+      "sha256": "3e0780efe76232166d400e246cd627c09adb5e2089cb2640363af2a9085e396e"
+    },
+    {
+      "file": "dist/tactics/thorn-l3-portrait.webp",
+      "sha256": "5bb983763d6a4db300211131ecad81da6c7524c5c2732e3a2d91b7b66ecbdc84"
+    },
+    {
+      "file": "dist/tactics/lumen-stride.webp",
+      "sha256": "1d76ca8b2644da880429b2a3cf0ee20a3acacf2d5894bc1c77caf281325d0307"
+    },
+    {
+      "file": "dist/tactics/mira-l2-portrait.webp",
+      "sha256": "25b8073f4dd857838fe6ef481a83f20eafcff5d113ab3f6afa9f05cb1ce62d8e"
+    },
+    {
+      "file": "dist/tactics/thorn-l2-idle.webp",
+      "sha256": "39121093a383c77881154e928c4d740aa8082a3384e2c46b3bd8f9424160ccca"
+    },
+    {
+      "file": "dist/tactics/mira-l3-run.webp",
+      "sha256": "839e66d401a136e5f53bb889c2a95ce19e7590217e3b1bf8635bba5c65598b3c"
+    },
+    {
+      "file": "dist/tactics/mira-idle.webp",
+      "sha256": "e2061bb7982671fdb3749fb41dce8af4724b69e4c76c7df749044128ad4252a1"
+    },
+    {
+      "file": "dist/tactics/lumen-action.webp",
+      "sha256": "f62a84837bbc619be8ee49272d52d6e6c0e32ff20d49f7ea9857f08bc4e220aa"
+    },
+    {
+      "file": "dist/tactics/lumen-portrait.webp",
+      "sha256": "0aa742de6cca1d5eac143acfc51b1a47b65cd36f9c2a359d2c5ed5b10d50ed83"
+    },
+    {
+      "file": "dist/tactics/mira-strike.webp",
+      "sha256": "3f9aba9ce24b5ac6c6980793724a1870b872fc1c9a4a50ee037362fb578e9600"
+    },
+    {
+      "file": "dist/tactics/tunnelspitter-stride.webp",
+      "sha256": "e9d36fb0fcf343513c8fce8d5e912f3109ac160f20f03c50ad74269c718b35a9"
+    },
+    {
+      "file": "dist/tactics/scrapgunner-idle.webp",
+      "sha256": "f782c7c43460218ca28338225b5bdfb7bd6c8e6fc309ed50d0856a9519d4facb"
+    },
+    {
+      "file": "dist/tactics/tunnelspitter-strike.webp",
+      "sha256": "c81fc54ec42714ab502de447ff6c57b8b34bc328068f9c791e06b9bc48a49866"
+    },
+    {
+      "file": "dist/tactics/tunnelqueen-run.webp",
+      "sha256": "df0b6be5f292138de5583073f85d060c0e9c9e5555c213308b91fc2c1f1b3b27"
+    },
+    {
+      "file": "dist/tactics/scraprunner-stride.webp",
+      "sha256": "451315bebf41c68e0a468bfd6fe19e07b6fad25b31b51fdad37dc227048bbf72"
+    },
+    {
+      "file": "dist/tactics/nullregent-idle.webp",
+      "sha256": "e826d6bad122f9d5f2e5f85a21b30d1f136b460f92dc5a3842828e6f6e23f362"
+    },
+    {
+      "file": "dist/tactics/nullregent-stride.webp",
+      "sha256": "fab0facf4f1316a91cabe32a518530731da51dbae54165b3020fb307bffeec9e"
+    },
+    {
+      "file": "dist/tactics/scraprunner-strike.webp",
+      "sha256": "0d34e6decdb08f4492a7cbd1ddc21fc8a5dcc99384e7f80c50fc0da0dcece0e2"
+    },
+    {
+      "file": "dist/tactics/scrapgunner-stride.webp",
+      "sha256": "10310554ee955ad3b44268f8e6424f4305400015fb04c2e92e8026dcc065d9d1"
+    },
+    {
+      "file": "dist/tactics/tunnelspitter-action.webp",
+      "sha256": "441c167ce998e15c6c7de9b73224e1f4d2f6574267bb64ef11dde4b8c33479fa"
+    },
+    {
+      "file": "dist/tactics/tunnelqueen-action.webp",
+      "sha256": "cc0d608cfe60601da88bff0d12762e78f92d1b04b40bea66876bdd3a8d124aa2"
+    },
+    {
+      "file": "dist/tactics/nulldrone-action.webp",
+      "sha256": "edbbbf2cddbd2439003e4e58b45bc9e553e1d3069cca2e27df1ab70846f23bc1"
+    },
+    {
+      "file": "dist/tactics/scrapboss-strike.webp",
+      "sha256": "a687585f98a007710d6b091bf0153c42718cc5bf2659b31d25ffe5358e0a45bb"
+    },
+    {
+      "file": "dist/tactics/scrapboss-idle.webp",
+      "sha256": "bcafa827c6c1c7f03cc04d00a07a0a4ba4e3b4dce94275e6481cb8b6758cab31"
+    },
+    {
+      "file": "dist/tactics/scrapgunner-strike.webp",
+      "sha256": "392156c880478e7c95048f7f46fe274a56f4fc3ce33e948a0ac41b19a1227cda"
+    },
+    {
+      "file": "dist/tactics/nullguard-idle.webp",
+      "sha256": "bc1fd31a39b0d259a4c29b9a022bf57a533881d20af635b15a8368fd7557433f"
+    },
+    {
+      "file": "dist/tactics/nulldrone-strike.webp",
+      "sha256": "7b7c6466f3373bde8a76d3a942b66852863ba5e1a5f06d36abd93e28c7f9501c"
+    },
+    {
+      "file": "dist/tactics/nullguard-strike.webp",
+      "sha256": "e32b54996077550b9e7b4f54daab76452e95431e997dcf2bd54a3d1831f4c3ab"
+    },
+    {
+      "file": "dist/tactics/tunnelcrawler-idle.webp",
+      "sha256": "0721f3ab44044a8e2e671bda5ad3c43a8b4b8ddece1e3bd21e088ff062490e3e"
+    },
+    {
+      "file": "dist/tactics/tunnelspitter-idle.webp",
+      "sha256": "852efc859f40cb277276ecc482bfde18a83f4bd0dff02af94538e569da967fca"
+    },
+    {
+      "file": "dist/tactics/tunnelcrawler-strike.webp",
+      "sha256": "561951fa91225731371d5aaa7f6678e93274063e3a262748775bc88b609cdbef"
+    },
+    {
+      "file": "dist/tactics/tunnelspitter-run.webp",
+      "sha256": "c613cb0efb3b6c45eb41820c77b98102dbcefa6dc6833f81eaf996f3844594e1"
+    },
+    {
+      "file": "dist/tactics/nullguard-stride.webp",
+      "sha256": "aa213b750bdaa3fb62107c0413c8ba9c05b9b348d426be90c7e61ac72d7d9f49"
+    },
+    {
+      "file": "dist/tactics/scrapboss-action.webp",
+      "sha256": "b6cb1bb50bd15cb649f7aee8a4c32fce41ac7d73264538efd46683c7aaeefe46"
+    },
+    {
+      "file": "dist/tactics/nullregent-run.webp",
+      "sha256": "515ff9211be61185d13fcff32472e49298c17003baed0ce05bb53b8e77d62c2c"
+    },
+    {
+      "file": "dist/tactics/scrapgunner-action.webp",
+      "sha256": "db904d3456d0d61d6ed6ab14079751352ddbc9b9f75df3e375b87115db748df8"
+    },
+    {
+      "file": "dist/tactics/tunnelcrawler-action.webp",
+      "sha256": "5fea3ff93cbe92f19aa6bbf9258f12ac1978b0b621d645f9812a0502c09aa3da"
+    },
+    {
+      "file": "dist/tactics/tunnelcrawler-run.webp",
+      "sha256": "6c7e5d105e3c5d7c897d4cb9df335a92b47c02e409b3ce24dbc3b19c58ef9a95"
+    },
+    {
+      "file": "dist/tactics/nulldrone-stride.webp",
+      "sha256": "36219d55a429119696fb54ef77591afe7466368e74993e5fa063b196f9b8688a"
+    },
+    {
+      "file": "dist/tactics/nullguard-action.webp",
+      "sha256": "8ef17a418bb35eb82415ab42a080ec33e92aa98c975191b608d5ed1bc4b54914"
+    },
+    {
+      "file": "dist/tactics/nulldrone-idle.webp",
+      "sha256": "5c79f86829fca487c76ed85ef3a92ff2cbd3da1084dc5a6d84b2bc37faf7e0f1"
+    },
+    {
+      "file": "dist/tactics/scrapboss-stride.webp",
+      "sha256": "e037e60850fe9d55339098242e4152de68e2b34a4e50c93e21c4c1746f8bb7ac"
+    },
+    {
+      "file": "dist/tactics/nulldrone-run.webp",
+      "sha256": "6feea802b58e59ee3d086ac7291a357718c1a6715aa841ae38ab351783cd6174"
+    },
+    {
+      "file": "dist/tactics/tunnelcrawler-stride.webp",
+      "sha256": "2a97aea9152ebc93b9e6aa9b76a86fe3051aeccb683ca5877d821aa44dd353b4"
+    },
+    {
+      "file": "dist/tactics/scraprunner-run.webp",
+      "sha256": "05b336d0f33038bee4103224baf1b421979ac4520914ad6c1bd00cf64e9dbd35"
+    },
+    {
+      "file": "dist/tactics/scrapboss-run.webp",
+      "sha256": "db9b39021bd8f00fecd93a5f099056f0e27211a5c67b937dfc2bb4a7eba9125f"
+    },
+    {
+      "file": "dist/tactics/nullguard-run.webp",
+      "sha256": "e740755739c1b8fb2fb3556b291785b889285fe0200b12d26154b8a400e1c898"
+    },
+    {
+      "file": "dist/tactics/tunnelqueen-idle.webp",
+      "sha256": "eea2524ea81646b1a7edf44843ff81b320eed85ac17b55ed31c7bd7198222e89"
+    },
+    {
+      "file": "dist/tactics/nullregent-action.webp",
+      "sha256": "673674eeb4412adee09c5f753d7f81357e7f11161b4ee784907ed5e35f7d4569"
+    },
+    {
+      "file": "dist/tactics/tunnelqueen-stride.webp",
+      "sha256": "5d8b7ba5f76c4029b38bc6d97303e32170193362817863ae921097de99d71d42"
+    },
+    {
+      "file": "dist/tactics/nullregent-strike.webp",
+      "sha256": "112e63938207021821483ed7186f7bfdc64fc38c9f12ec41f94b1829527e12df"
+    },
+    {
+      "file": "dist/tactics/scraprunner-action.webp",
+      "sha256": "b9a78bd55b64d99355a9dd58aed4bdd18c4e2360046c27a20c33d98e026c0d71"
+    },
+    {
+      "file": "dist/tactics/scrapgunner-run.webp",
+      "sha256": "1cf401d735f7861d721bb00fbc8eb5b867729abcfae3e6b728c27a6d8f6466a5"
+    },
+    {
+      "file": "dist/tactics/tunnelqueen-strike.webp",
+      "sha256": "1fce20c97b1adf7d4916f82e269bdfd29b87b5bfe775ae2356af242848bb61b0"
+    },
+    {
+      "file": "dist/tactics/scraprunner-idle.webp",
+      "sha256": "83ad92e62aec5786450f23fcc37703f73bd5b5a9b19d0199d1786c13076a3a1c"
+    }
+  ]
+}
