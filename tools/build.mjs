@@ -12,7 +12,7 @@
 // supplies <html>/<head>/<body>, so it holds only the title, the style and the body content. The grid's
 // Artifact carries the MECH model inline, as it has no assets/ beside it.
 import { build } from 'esbuild';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, cp } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { engineHash } from './engine-hash.mjs';
@@ -108,3 +108,6 @@ await page({
   artifactPlugins: [inlineDailyMech],
   define: { 'import.meta.url': 'document.baseURI', __ENGINE__: JSON.stringify(await engineHash(root)) },
 });
+
+await page({ entry: 'src/hollowmarch/main.js', html: 'hollowmarch/index.html', scriptTag: '<script type="module" src="../src/hollowmarch/main.js"></script>', out: 'hollowmarch.html', artifactOut: 'hollowmarch-artifact.html', target: 'es2022', define: { 'import.meta.url': 'document.baseURI' } });
+await cp(resolve(root, 'assets/hollowmarch'), resolve(dist, 'assets/hollowmarch'), { recursive: true });
